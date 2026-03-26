@@ -1,0 +1,3421 @@
+
+CONT_DOWN.elf:     file format elf32-littlearm
+
+Sections:
+Idx Name          Size      VMA       LMA       File off  Algn
+  0 .isr_vector   000001c4  08000000  08000000  00001000  2**0
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  1 .text         000014b0  080001c4  080001c4  000011c4  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, CODE
+  2 .rodata       00000014  08001674  08001674  00002674  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  3 .ARM.extab    00000000  08001688  08001688  00003014  2**0
+                  CONTENTS, READONLY
+  4 .ARM          00000000  08001688  08001688  00003014  2**0
+                  CONTENTS, READONLY
+  5 .preinit_array 00000000  08001688  08001688  00003014  2**0
+                  CONTENTS, ALLOC, LOAD, DATA
+  6 .init_array   00000004  08001688  08001688  00002688  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  7 .fini_array   00000004  0800168c  0800168c  0000268c  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  8 .data         00000014  20000000  08001690  00003000  2**2
+                  CONTENTS, ALLOC, LOAD, DATA
+  9 .bss          000002f8  20000014  080016a4  00003014  2**2
+                  ALLOC
+ 10 ._user_heap_stack 00000604  2000030c  080016a4  0000330c  2**0
+                  ALLOC
+ 11 .ARM.attributes 00000030  00000000  00000000  00003014  2**0
+                  CONTENTS, READONLY
+ 12 .debug_info   000014be  00000000  00000000  00003044  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 13 .debug_abbrev 00000596  00000000  00000000  00004502  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 14 .debug_aranges 00000190  00000000  00000000  00004a98  2**3
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 15 .debug_rnglists 00000123  00000000  00000000  00004c28  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 16 .debug_macro  0000208b  00000000  00000000  00004d4b  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 17 .debug_line   000019a3  00000000  00000000  00006dd6  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 18 .debug_str    00008cd9  00000000  00000000  00008779  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 19 .comment      00000043  00000000  00000000  00011452  2**0
+                  CONTENTS, READONLY
+ 20 .debug_frame  00000570  00000000  00000000  00011498  2**2
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 21 .debug_line_str 0000005e  00000000  00000000  00011a08  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+
+Disassembly of section .text:
+
+080001c4 <__do_global_dtors_aux>:
+ 80001c4:	b510      	push	{r4, lr}
+ 80001c6:	4c05      	ldr	r4, [pc, #20]	@ (80001dc <__do_global_dtors_aux+0x18>)
+ 80001c8:	7823      	ldrb	r3, [r4, #0]
+ 80001ca:	b933      	cbnz	r3, 80001da <__do_global_dtors_aux+0x16>
+ 80001cc:	4b04      	ldr	r3, [pc, #16]	@ (80001e0 <__do_global_dtors_aux+0x1c>)
+ 80001ce:	b113      	cbz	r3, 80001d6 <__do_global_dtors_aux+0x12>
+ 80001d0:	4804      	ldr	r0, [pc, #16]	@ (80001e4 <__do_global_dtors_aux+0x20>)
+ 80001d2:	f3af 8000 	nop.w
+ 80001d6:	2301      	movs	r3, #1
+ 80001d8:	7023      	strb	r3, [r4, #0]
+ 80001da:	bd10      	pop	{r4, pc}
+ 80001dc:	20000014 	.word	0x20000014
+ 80001e0:	00000000 	.word	0x00000000
+ 80001e4:	0800165c 	.word	0x0800165c
+
+080001e8 <frame_dummy>:
+ 80001e8:	b508      	push	{r3, lr}
+ 80001ea:	4b03      	ldr	r3, [pc, #12]	@ (80001f8 <frame_dummy+0x10>)
+ 80001ec:	b11b      	cbz	r3, 80001f6 <frame_dummy+0xe>
+ 80001ee:	4903      	ldr	r1, [pc, #12]	@ (80001fc <frame_dummy+0x14>)
+ 80001f0:	4803      	ldr	r0, [pc, #12]	@ (8000200 <frame_dummy+0x18>)
+ 80001f2:	f3af 8000 	nop.w
+ 80001f6:	bd08      	pop	{r3, pc}
+ 80001f8:	00000000 	.word	0x00000000
+ 80001fc:	20000018 	.word	0x20000018
+ 8000200:	0800165c 	.word	0x0800165c
+
+08000204 <SPI1_GPIO_Init>:
+//   │ PC7  │ GPIOC│ in  (00)  │ -         │ -        │ none (INT)   │
+//   └──────┴──────┴───────────┴───────────┴──────────┴──────────────┘
+//
+// ════════════════════════════════════════════════════════════════════
+void SPI1_GPIO_Init(void)
+{
+ 8000204:	b480      	push	{r7}
+ 8000206:	af00      	add	r7, sp, #0
+    // ── Step 1: Enable GPIO clocks ───────────────────────────────────
+    // You MUST enable the clock before touching any GPIO register
+    // Same as your existing code pattern: RCC->AHB1ENR |= ...
+    RCC->AHB1ENR |= RCC_AHB1ENR_GPIOAEN;   // GPIOA: SCK, MISO, MOSI, RST
+ 8000208:	4b68      	ldr	r3, [pc, #416]	@ (80003ac <SPI1_GPIO_Init+0x1a8>)
+ 800020a:	6b1b      	ldr	r3, [r3, #48]	@ 0x30
+ 800020c:	4a67      	ldr	r2, [pc, #412]	@ (80003ac <SPI1_GPIO_Init+0x1a8>)
+ 800020e:	f043 0301 	orr.w	r3, r3, #1
+ 8000212:	6313      	str	r3, [r2, #48]	@ 0x30
+    RCC->AHB1ENR |= RCC_AHB1ENR_GPIOBEN;   // GPIOB: CS
+ 8000214:	4b65      	ldr	r3, [pc, #404]	@ (80003ac <SPI1_GPIO_Init+0x1a8>)
+ 8000216:	6b1b      	ldr	r3, [r3, #48]	@ 0x30
+ 8000218:	4a64      	ldr	r2, [pc, #400]	@ (80003ac <SPI1_GPIO_Init+0x1a8>)
+ 800021a:	f043 0302 	orr.w	r3, r3, #2
+ 800021e:	6313      	str	r3, [r2, #48]	@ 0x30
+    RCC->AHB1ENR |= RCC_AHB1ENR_GPIOCEN;   // GPIOC: INT
+ 8000220:	4b62      	ldr	r3, [pc, #392]	@ (80003ac <SPI1_GPIO_Init+0x1a8>)
+ 8000222:	6b1b      	ldr	r3, [r3, #48]	@ 0x30
+ 8000224:	4a61      	ldr	r2, [pc, #388]	@ (80003ac <SPI1_GPIO_Init+0x1a8>)
+ 8000226:	f043 0304 	orr.w	r3, r3, #4
+ 800022a:	6313      	str	r3, [r2, #48]	@ 0x30
+
+    // ── Step 2: PA5 = SPI1_SCK  (Alternate Function 5) ──────────────
+    // MODER: bits [11:10] for PA5 → set to 10 (alt)
+    GPIOA->MODER &= ~(0x3U << (5 * 2));     // clear PA5 mode bits
+ 800022c:	4b60      	ldr	r3, [pc, #384]	@ (80003b0 <SPI1_GPIO_Init+0x1ac>)
+ 800022e:	681b      	ldr	r3, [r3, #0]
+ 8000230:	4a5f      	ldr	r2, [pc, #380]	@ (80003b0 <SPI1_GPIO_Init+0x1ac>)
+ 8000232:	f423 6340 	bic.w	r3, r3, #3072	@ 0xc00
+ 8000236:	6013      	str	r3, [r2, #0]
+    GPIOA->MODER |=  (0x2U << (5 * 2));     // set to alt (10)
+ 8000238:	4b5d      	ldr	r3, [pc, #372]	@ (80003b0 <SPI1_GPIO_Init+0x1ac>)
+ 800023a:	681b      	ldr	r3, [r3, #0]
+ 800023c:	4a5c      	ldr	r2, [pc, #368]	@ (80003b0 <SPI1_GPIO_Init+0x1ac>)
+ 800023e:	f443 6300 	orr.w	r3, r3, #2048	@ 0x800
+ 8000242:	6013      	str	r3, [r2, #0]
+    // OSPEEDR: bits [11:10] → 11 = high speed (needed for SPI clock)
+    GPIOA->OSPEEDR |= (0x3U << (5 * 2));
+ 8000244:	4b5a      	ldr	r3, [pc, #360]	@ (80003b0 <SPI1_GPIO_Init+0x1ac>)
+ 8000246:	689b      	ldr	r3, [r3, #8]
+ 8000248:	4a59      	ldr	r2, [pc, #356]	@ (80003b0 <SPI1_GPIO_Init+0x1ac>)
+ 800024a:	f443 6340 	orr.w	r3, r3, #3072	@ 0xc00
+ 800024e:	6093      	str	r3, [r2, #8]
+    // OTYPER: bit 5 → 0 = push-pull (default, but be explicit)
+    GPIOA->OTYPER  &= ~(1U << 5);
+ 8000250:	4b57      	ldr	r3, [pc, #348]	@ (80003b0 <SPI1_GPIO_Init+0x1ac>)
+ 8000252:	685b      	ldr	r3, [r3, #4]
+ 8000254:	4a56      	ldr	r2, [pc, #344]	@ (80003b0 <SPI1_GPIO_Init+0x1ac>)
+ 8000256:	f023 0320 	bic.w	r3, r3, #32
+ 800025a:	6053      	str	r3, [r2, #4]
+    // AFR[0] (AFRL) covers pins 0-7 — PA5 uses bits [23:20]
+    // Each pin gets 4 bits, PA5 = bits [23:20] in AFR[0]
+    GPIOA->AFR[0] &= ~(0xFU << (5 * 4));    // clear PA5 AF bits
+ 800025c:	4b54      	ldr	r3, [pc, #336]	@ (80003b0 <SPI1_GPIO_Init+0x1ac>)
+ 800025e:	6a1b      	ldr	r3, [r3, #32]
+ 8000260:	4a53      	ldr	r2, [pc, #332]	@ (80003b0 <SPI1_GPIO_Init+0x1ac>)
+ 8000262:	f423 0370 	bic.w	r3, r3, #15728640	@ 0xf00000
+ 8000266:	6213      	str	r3, [r2, #32]
+    GPIOA->AFR[0] |=  (5  << (5 * 4));    // set AF5 = SPI1
+ 8000268:	4b51      	ldr	r3, [pc, #324]	@ (80003b0 <SPI1_GPIO_Init+0x1ac>)
+ 800026a:	6a1b      	ldr	r3, [r3, #32]
+ 800026c:	4a50      	ldr	r2, [pc, #320]	@ (80003b0 <SPI1_GPIO_Init+0x1ac>)
+ 800026e:	f443 03a0 	orr.w	r3, r3, #5242880	@ 0x500000
+ 8000272:	6213      	str	r3, [r2, #32]
+
+    // ── Step 3: PA6 = SPI1_MISO  (Alternate Function 5) ─────────────
+    // MISO is an INPUT from W5500's perspective, but we set it as AF
+    // so the SPI peripheral drives the sampling — not us
+    GPIOA->MODER &= ~(0x3U << (6 * 2));
+ 8000274:	4b4e      	ldr	r3, [pc, #312]	@ (80003b0 <SPI1_GPIO_Init+0x1ac>)
+ 8000276:	681b      	ldr	r3, [r3, #0]
+ 8000278:	4a4d      	ldr	r2, [pc, #308]	@ (80003b0 <SPI1_GPIO_Init+0x1ac>)
+ 800027a:	f423 5340 	bic.w	r3, r3, #12288	@ 0x3000
+ 800027e:	6013      	str	r3, [r2, #0]
+    GPIOA->MODER |=  (0x2U << (6 * 2));     // alt (10)
+ 8000280:	4b4b      	ldr	r3, [pc, #300]	@ (80003b0 <SPI1_GPIO_Init+0x1ac>)
+ 8000282:	681b      	ldr	r3, [r3, #0]
+ 8000284:	4a4a      	ldr	r2, [pc, #296]	@ (80003b0 <SPI1_GPIO_Init+0x1ac>)
+ 8000286:	f443 5300 	orr.w	r3, r3, #8192	@ 0x2000
+ 800028a:	6013      	str	r3, [r2, #0]
+    GPIOA->OSPEEDR |= (0x3U << (6 * 2));
+ 800028c:	4b48      	ldr	r3, [pc, #288]	@ (80003b0 <SPI1_GPIO_Init+0x1ac>)
+ 800028e:	689b      	ldr	r3, [r3, #8]
+ 8000290:	4a47      	ldr	r2, [pc, #284]	@ (80003b0 <SPI1_GPIO_Init+0x1ac>)
+ 8000292:	f443 5340 	orr.w	r3, r3, #12288	@ 0x3000
+ 8000296:	6093      	str	r3, [r2, #8]
+    GPIOA->OTYPER  &= ~(1U << 6);
+ 8000298:	4b45      	ldr	r3, [pc, #276]	@ (80003b0 <SPI1_GPIO_Init+0x1ac>)
+ 800029a:	685b      	ldr	r3, [r3, #4]
+ 800029c:	4a44      	ldr	r2, [pc, #272]	@ (80003b0 <SPI1_GPIO_Init+0x1ac>)
+ 800029e:	f023 0340 	bic.w	r3, r3, #64	@ 0x40
+ 80002a2:	6053      	str	r3, [r2, #4]
+    GPIOA->AFR[0] &= ~(0xFU << (6 * 4));
+ 80002a4:	4b42      	ldr	r3, [pc, #264]	@ (80003b0 <SPI1_GPIO_Init+0x1ac>)
+ 80002a6:	6a1b      	ldr	r3, [r3, #32]
+ 80002a8:	4a41      	ldr	r2, [pc, #260]	@ (80003b0 <SPI1_GPIO_Init+0x1ac>)
+ 80002aa:	f023 6370 	bic.w	r3, r3, #251658240	@ 0xf000000
+ 80002ae:	6213      	str	r3, [r2, #32]
+    GPIOA->AFR[0] |=  (5  << (6 * 4));    // AF5 = SPI1
+ 80002b0:	4b3f      	ldr	r3, [pc, #252]	@ (80003b0 <SPI1_GPIO_Init+0x1ac>)
+ 80002b2:	6a1b      	ldr	r3, [r3, #32]
+ 80002b4:	4a3e      	ldr	r2, [pc, #248]	@ (80003b0 <SPI1_GPIO_Init+0x1ac>)
+ 80002b6:	f043 63a0 	orr.w	r3, r3, #83886080	@ 0x5000000
+ 80002ba:	6213      	str	r3, [r2, #32]
+
+    // ── Step 4: PA7 = SPI1_MOSI  (Alternate Function 5) ─────────────
+    GPIOA->MODER &= ~(0x3U << (7 * 2));
+ 80002bc:	4b3c      	ldr	r3, [pc, #240]	@ (80003b0 <SPI1_GPIO_Init+0x1ac>)
+ 80002be:	681b      	ldr	r3, [r3, #0]
+ 80002c0:	4a3b      	ldr	r2, [pc, #236]	@ (80003b0 <SPI1_GPIO_Init+0x1ac>)
+ 80002c2:	f423 4340 	bic.w	r3, r3, #49152	@ 0xc000
+ 80002c6:	6013      	str	r3, [r2, #0]
+    GPIOA->MODER |=  (0x2U << (7 * 2));     // alt (10)
+ 80002c8:	4b39      	ldr	r3, [pc, #228]	@ (80003b0 <SPI1_GPIO_Init+0x1ac>)
+ 80002ca:	681b      	ldr	r3, [r3, #0]
+ 80002cc:	4a38      	ldr	r2, [pc, #224]	@ (80003b0 <SPI1_GPIO_Init+0x1ac>)
+ 80002ce:	f443 4300 	orr.w	r3, r3, #32768	@ 0x8000
+ 80002d2:	6013      	str	r3, [r2, #0]
+    GPIOA->OSPEEDR |= (0x3U << (7 * 2));
+ 80002d4:	4b36      	ldr	r3, [pc, #216]	@ (80003b0 <SPI1_GPIO_Init+0x1ac>)
+ 80002d6:	689b      	ldr	r3, [r3, #8]
+ 80002d8:	4a35      	ldr	r2, [pc, #212]	@ (80003b0 <SPI1_GPIO_Init+0x1ac>)
+ 80002da:	f443 4340 	orr.w	r3, r3, #49152	@ 0xc000
+ 80002de:	6093      	str	r3, [r2, #8]
+    GPIOA->OTYPER  &= ~(1U << 7);
+ 80002e0:	4b33      	ldr	r3, [pc, #204]	@ (80003b0 <SPI1_GPIO_Init+0x1ac>)
+ 80002e2:	685b      	ldr	r3, [r3, #4]
+ 80002e4:	4a32      	ldr	r2, [pc, #200]	@ (80003b0 <SPI1_GPIO_Init+0x1ac>)
+ 80002e6:	f023 0380 	bic.w	r3, r3, #128	@ 0x80
+ 80002ea:	6053      	str	r3, [r2, #4]
+    GPIOA->AFR[0] &= ~(0xFU << (7 * 4));
+ 80002ec:	4b30      	ldr	r3, [pc, #192]	@ (80003b0 <SPI1_GPIO_Init+0x1ac>)
+ 80002ee:	6a1b      	ldr	r3, [r3, #32]
+ 80002f0:	4a2f      	ldr	r2, [pc, #188]	@ (80003b0 <SPI1_GPIO_Init+0x1ac>)
+ 80002f2:	f023 4370 	bic.w	r3, r3, #4026531840	@ 0xf0000000
+ 80002f6:	6213      	str	r3, [r2, #32]
+    GPIOA->AFR[0] |=  (5  << (7 * 4));    // AF5 = SPI1
+ 80002f8:	4b2d      	ldr	r3, [pc, #180]	@ (80003b0 <SPI1_GPIO_Init+0x1ac>)
+ 80002fa:	6a1b      	ldr	r3, [r3, #32]
+ 80002fc:	4a2c      	ldr	r2, [pc, #176]	@ (80003b0 <SPI1_GPIO_Init+0x1ac>)
+ 80002fe:	f043 43a0 	orr.w	r3, r3, #1342177280	@ 0x50000000
+ 8000302:	6213      	str	r3, [r2, #32]
+
+    // ── Step 5: PA9 = W5500 RST  (GPIO Output, push-pull) ───────────
+    // PA9 uses AFR[1] (AFRH) but we don't need AF — just GPIO output
+    GPIOA->MODER &= ~(0x3U << (9 * 2));
+ 8000304:	4b2a      	ldr	r3, [pc, #168]	@ (80003b0 <SPI1_GPIO_Init+0x1ac>)
+ 8000306:	681b      	ldr	r3, [r3, #0]
+ 8000308:	4a29      	ldr	r2, [pc, #164]	@ (80003b0 <SPI1_GPIO_Init+0x1ac>)
+ 800030a:	f423 2340 	bic.w	r3, r3, #786432	@ 0xc0000
+ 800030e:	6013      	str	r3, [r2, #0]
+    GPIOA->MODER |=  (0x1U << (9 * 2));     // output (01)
+ 8000310:	4b27      	ldr	r3, [pc, #156]	@ (80003b0 <SPI1_GPIO_Init+0x1ac>)
+ 8000312:	681b      	ldr	r3, [r3, #0]
+ 8000314:	4a26      	ldr	r2, [pc, #152]	@ (80003b0 <SPI1_GPIO_Init+0x1ac>)
+ 8000316:	f443 2380 	orr.w	r3, r3, #262144	@ 0x40000
+ 800031a:	6013      	str	r3, [r2, #0]
+    GPIOA->OSPEEDR |= (0x3U << (9 * 2));
+ 800031c:	4b24      	ldr	r3, [pc, #144]	@ (80003b0 <SPI1_GPIO_Init+0x1ac>)
+ 800031e:	689b      	ldr	r3, [r3, #8]
+ 8000320:	4a23      	ldr	r2, [pc, #140]	@ (80003b0 <SPI1_GPIO_Init+0x1ac>)
+ 8000322:	f443 2340 	orr.w	r3, r3, #786432	@ 0xc0000
+ 8000326:	6093      	str	r3, [r2, #8]
+    GPIOA->OTYPER  &= ~(1U << 9);           // push-pull
+ 8000328:	4b21      	ldr	r3, [pc, #132]	@ (80003b0 <SPI1_GPIO_Init+0x1ac>)
+ 800032a:	685b      	ldr	r3, [r3, #4]
+ 800032c:	4a20      	ldr	r2, [pc, #128]	@ (80003b0 <SPI1_GPIO_Init+0x1ac>)
+ 800032e:	f423 7300 	bic.w	r3, r3, #512	@ 0x200
+ 8000332:	6053      	str	r3, [r2, #4]
+    // Drive RST high by default (active LOW means idle=HIGH)
+    GPIOA->ODR |= (1U << 9);
+ 8000334:	4b1e      	ldr	r3, [pc, #120]	@ (80003b0 <SPI1_GPIO_Init+0x1ac>)
+ 8000336:	695b      	ldr	r3, [r3, #20]
+ 8000338:	4a1d      	ldr	r2, [pc, #116]	@ (80003b0 <SPI1_GPIO_Init+0x1ac>)
+ 800033a:	f443 7300 	orr.w	r3, r3, #512	@ 0x200
+ 800033e:	6153      	str	r3, [r2, #20]
+
+    // ── Step 6: PB6 = W5500 CS  (GPIO Output, push-pull) ────────────
+    GPIOB->MODER &= ~(0x3U << (6 * 2));
+ 8000340:	4b1c      	ldr	r3, [pc, #112]	@ (80003b4 <SPI1_GPIO_Init+0x1b0>)
+ 8000342:	681b      	ldr	r3, [r3, #0]
+ 8000344:	4a1b      	ldr	r2, [pc, #108]	@ (80003b4 <SPI1_GPIO_Init+0x1b0>)
+ 8000346:	f423 5340 	bic.w	r3, r3, #12288	@ 0x3000
+ 800034a:	6013      	str	r3, [r2, #0]
+    GPIOB->MODER |=  (0x1U << (6 * 2));     // output (01)
+ 800034c:	4b19      	ldr	r3, [pc, #100]	@ (80003b4 <SPI1_GPIO_Init+0x1b0>)
+ 800034e:	681b      	ldr	r3, [r3, #0]
+ 8000350:	4a18      	ldr	r2, [pc, #96]	@ (80003b4 <SPI1_GPIO_Init+0x1b0>)
+ 8000352:	f443 5380 	orr.w	r3, r3, #4096	@ 0x1000
+ 8000356:	6013      	str	r3, [r2, #0]
+    GPIOB->OSPEEDR |= (0x3U << (6 * 2));
+ 8000358:	4b16      	ldr	r3, [pc, #88]	@ (80003b4 <SPI1_GPIO_Init+0x1b0>)
+ 800035a:	689b      	ldr	r3, [r3, #8]
+ 800035c:	4a15      	ldr	r2, [pc, #84]	@ (80003b4 <SPI1_GPIO_Init+0x1b0>)
+ 800035e:	f443 5340 	orr.w	r3, r3, #12288	@ 0x3000
+ 8000362:	6093      	str	r3, [r2, #8]
+    GPIOB->OTYPER  &= ~(1U << 6);           // push-pull
+ 8000364:	4b13      	ldr	r3, [pc, #76]	@ (80003b4 <SPI1_GPIO_Init+0x1b0>)
+ 8000366:	685b      	ldr	r3, [r3, #4]
+ 8000368:	4a12      	ldr	r2, [pc, #72]	@ (80003b4 <SPI1_GPIO_Init+0x1b0>)
+ 800036a:	f023 0340 	bic.w	r3, r3, #64	@ 0x40
+ 800036e:	6053      	str	r3, [r2, #4]
+    // Drive CS HIGH by default — W5500 ignores SPI when CS=HIGH
+    GPIOB->ODR |= (1U << 6);
+ 8000370:	4b10      	ldr	r3, [pc, #64]	@ (80003b4 <SPI1_GPIO_Init+0x1b0>)
+ 8000372:	695b      	ldr	r3, [r3, #20]
+ 8000374:	4a0f      	ldr	r2, [pc, #60]	@ (80003b4 <SPI1_GPIO_Init+0x1b0>)
+ 8000376:	f043 0340 	orr.w	r3, r3, #64	@ 0x40
+ 800037a:	6153      	str	r3, [r2, #20]
+
+    // ── Step 7: PC7 = W5500 INT  (GPIO Input, pull-up) ───────────────
+    // W5500 INT pin is active LOW, so pull-up prevents floating
+    GPIOC->MODER &= ~(0x3U << (7 * 2));     // input (00) — already default but explicit
+ 800037c:	4b0e      	ldr	r3, [pc, #56]	@ (80003b8 <SPI1_GPIO_Init+0x1b4>)
+ 800037e:	681b      	ldr	r3, [r3, #0]
+ 8000380:	4a0d      	ldr	r2, [pc, #52]	@ (80003b8 <SPI1_GPIO_Init+0x1b4>)
+ 8000382:	f423 4340 	bic.w	r3, r3, #49152	@ 0xc000
+ 8000386:	6013      	str	r3, [r2, #0]
+    // PUPDR bits [15:14] for PC7 → 01 = pull-up
+    GPIOC->PUPDR &= ~(0x3U << (7 * 2));
+ 8000388:	4b0b      	ldr	r3, [pc, #44]	@ (80003b8 <SPI1_GPIO_Init+0x1b4>)
+ 800038a:	68db      	ldr	r3, [r3, #12]
+ 800038c:	4a0a      	ldr	r2, [pc, #40]	@ (80003b8 <SPI1_GPIO_Init+0x1b4>)
+ 800038e:	f423 4340 	bic.w	r3, r3, #49152	@ 0xc000
+ 8000392:	60d3      	str	r3, [r2, #12]
+    GPIOC->PUPDR |=  (0x1U << (7 * 2));     // pull-up
+ 8000394:	4b08      	ldr	r3, [pc, #32]	@ (80003b8 <SPI1_GPIO_Init+0x1b4>)
+ 8000396:	68db      	ldr	r3, [r3, #12]
+ 8000398:	4a07      	ldr	r2, [pc, #28]	@ (80003b8 <SPI1_GPIO_Init+0x1b4>)
+ 800039a:	f443 4380 	orr.w	r3, r3, #16384	@ 0x4000
+ 800039e:	60d3      	str	r3, [r2, #12]
+}
+ 80003a0:	bf00      	nop
+ 80003a2:	46bd      	mov	sp, r7
+ 80003a4:	f85d 7b04 	ldr.w	r7, [sp], #4
+ 80003a8:	4770      	bx	lr
+ 80003aa:	bf00      	nop
+ 80003ac:	40023800 	.word	0x40023800
+ 80003b0:	40020000 	.word	0x40020000
+ 80003b4:	40020400 	.word	0x40020400
+ 80003b8:	40020800 	.word	0x40020800
+
+080003bc <SPI1_Init>:
+//     • Max 80MHz — we start at ~2.8MHz (fPCLK/16) for reliability
+//     • CS manually controlled (we use SSM+SSI bits, not hardware NSS)
+//
+// ════════════════════════════════════════════════════════════════════
+void SPI1_Init(void)
+{
+ 80003bc:	b480      	push	{r7}
+ 80003be:	af00      	add	r7, sp, #0
+    // ── Step 1: Enable SPI1 clock on APB2 bus ────────────────────────
+    RCC->APB2ENR |= RCC_APB2ENR_SPI1EN;
+ 80003c0:	4b0e      	ldr	r3, [pc, #56]	@ (80003fc <SPI1_Init+0x40>)
+ 80003c2:	6c5b      	ldr	r3, [r3, #68]	@ 0x44
+ 80003c4:	4a0d      	ldr	r2, [pc, #52]	@ (80003fc <SPI1_Init+0x40>)
+ 80003c6:	f443 5380 	orr.w	r3, r3, #4096	@ 0x1000
+ 80003ca:	6453      	str	r3, [r2, #68]	@ 0x44
+
+    // ── Step 2: Make sure SPI is disabled before configuring ─────────
+    // You MUST NOT write CR1 while SPE=1 (SPI enabled)
+    SPI1->CR1 &= ~SPI_CR1_SPE;
+ 80003cc:	4b0c      	ldr	r3, [pc, #48]	@ (8000400 <SPI1_Init+0x44>)
+ 80003ce:	681b      	ldr	r3, [r3, #0]
+ 80003d0:	4a0b      	ldr	r2, [pc, #44]	@ (8000400 <SPI1_Init+0x44>)
+ 80003d2:	f023 0340 	bic.w	r3, r3, #64	@ 0x40
+ 80003d6:	6013      	str	r3, [r2, #0]
+    //   BR       = 011 → fPCLK/16 (~2.8MHz at 45MHz APB2 clock) — safe start
+    //   MSTR     = 1 → Master mode
+    //   CPOL     = 0 → Clock idle LOW  (Mode 0)
+    //   CPHA     = 0 → Capture on rising edge (Mode 0)
+
+    SPI1->CR1 = SPI_CR1_SSM      |   // Software CS management
+ 80003d8:	4b09      	ldr	r3, [pc, #36]	@ (8000400 <SPI1_Init+0x44>)
+ 80003da:	f44f 7245 	mov.w	r2, #788	@ 0x314
+ 80003de:	601a      	str	r2, [r3, #0]
+                                     // DFF=0 (8-bit) already 0
+
+    // ── Step 4: Configure CR2 ────────────────────────────────────────
+    // No DMA, no interrupts for now — pure polling mode
+    // SSOE = 0 → We manage NSS ourselves through ODR
+    SPI1->CR2 = 0x00;
+ 80003e0:	4b07      	ldr	r3, [pc, #28]	@ (8000400 <SPI1_Init+0x44>)
+ 80003e2:	2200      	movs	r2, #0
+ 80003e4:	605a      	str	r2, [r3, #4]
+
+    // ── Step 5: Enable SPI1 ──────────────────────────────────────────
+    SPI1->CR1 |= SPI_CR1_SPE;
+ 80003e6:	4b06      	ldr	r3, [pc, #24]	@ (8000400 <SPI1_Init+0x44>)
+ 80003e8:	681b      	ldr	r3, [r3, #0]
+ 80003ea:	4a05      	ldr	r2, [pc, #20]	@ (8000400 <SPI1_Init+0x44>)
+ 80003ec:	f043 0340 	orr.w	r3, r3, #64	@ 0x40
+ 80003f0:	6013      	str	r3, [r2, #0]
+
+    // SPI1 is now active. CS pin is HIGH (idle). Ready to talk to W5500.
+}
+ 80003f2:	bf00      	nop
+ 80003f4:	46bd      	mov	sp, r7
+ 80003f6:	f85d 7b04 	ldr.w	r7, [sp], #4
+ 80003fa:	4770      	bx	lr
+ 80003fc:	40023800 	.word	0x40023800
+ 8000400:	40013000 	.word	0x40013000
+
+08000404 <SPI1_TxRx>:
+//   4. Read from DR    (clears RXNE, returns the byte W5500 sent us)
+//   5. Wait for BSY=0  (shift register idle — safe before CS goes HIGH)
+//
+// ════════════════════════════════════════════════════════════════════
+uint8_t SPI1_TxRx(uint8_t data)
+{
+ 8000404:	b480      	push	{r7}
+ 8000406:	b085      	sub	sp, #20
+ 8000408:	af00      	add	r7, sp, #0
+ 800040a:	4603      	mov	r3, r0
+ 800040c:	71fb      	strb	r3, [r7, #7]
+    // Step 1: Wait until TX buffer is empty — peripheral is ready for new data
+    while (!(SPI1->SR & SPI_SR_TXE));
+ 800040e:	bf00      	nop
+ 8000410:	4b10      	ldr	r3, [pc, #64]	@ (8000454 <SPI1_TxRx+0x50>)
+ 8000412:	689b      	ldr	r3, [r3, #8]
+ 8000414:	f003 0302 	and.w	r3, r3, #2
+ 8000418:	2b00      	cmp	r3, #0
+ 800041a:	d0f9      	beq.n	8000410 <SPI1_TxRx+0xc>
+
+    // Step 2: Load byte into data register — SPI hardware starts clocking immediately
+    // Cast to uint8_t* prevents accidental 16-bit write (important when DFF=0)
+    SPI1->DR= data;
+ 800041c:	4a0d      	ldr	r2, [pc, #52]	@ (8000454 <SPI1_TxRx+0x50>)
+ 800041e:	79fb      	ldrb	r3, [r7, #7]
+ 8000420:	60d3      	str	r3, [r2, #12]
+
+    // Step 3: Wait until RX buffer has the received byte
+    while (!(SPI1->SR & SPI_SR_RXNE));
+ 8000422:	bf00      	nop
+ 8000424:	4b0b      	ldr	r3, [pc, #44]	@ (8000454 <SPI1_TxRx+0x50>)
+ 8000426:	689b      	ldr	r3, [r3, #8]
+ 8000428:	f003 0301 	and.w	r3, r3, #1
+ 800042c:	2b00      	cmp	r3, #0
+ 800042e:	d0f9      	beq.n	8000424 <SPI1_TxRx+0x20>
+
+    // Step 4: Read received byte from DR — this also clears RXNE flag
+    uint8_t received = SPI1->DR;
+ 8000430:	4b08      	ldr	r3, [pc, #32]	@ (8000454 <SPI1_TxRx+0x50>)
+ 8000432:	68db      	ldr	r3, [r3, #12]
+ 8000434:	73fb      	strb	r3, [r7, #15]
+
+    // Step 5: Wait for BSY=0 — ensures shift register is idle
+    // Critical before raising CS after last byte of a transaction
+    while (SPI1->SR & SPI_SR_BSY);
+ 8000436:	bf00      	nop
+ 8000438:	4b06      	ldr	r3, [pc, #24]	@ (8000454 <SPI1_TxRx+0x50>)
+ 800043a:	689b      	ldr	r3, [r3, #8]
+ 800043c:	f003 0380 	and.w	r3, r3, #128	@ 0x80
+ 8000440:	2b00      	cmp	r3, #0
+ 8000442:	d1f9      	bne.n	8000438 <SPI1_TxRx+0x34>
+
+    return received;
+ 8000444:	7bfb      	ldrb	r3, [r7, #15]
+}
+ 8000446:	4618      	mov	r0, r3
+ 8000448:	3714      	adds	r7, #20
+ 800044a:	46bd      	mov	sp, r7
+ 800044c:	f85d 7b04 	ldr.w	r7, [sp], #4
+ 8000450:	4770      	bx	lr
+ 8000452:	bf00      	nop
+ 8000454:	40013000 	.word	0x40013000
+
+08000458 <SPI1_delay_us>:
+//   TIM6 is a basic timer on APB1 — perfect for delays.
+//   At 45MHz APB1 clock: prescaler=44 → timer ticks at 1MHz → 1 tick = 1μs
+//
+// ════════════════════════════════════════════════════════════════════
+void SPI1_delay_us(uint32_t us)
+{
+ 8000458:	b480      	push	{r7}
+ 800045a:	b083      	sub	sp, #12
+ 800045c:	af00      	add	r7, sp, #0
+ 800045e:	6078      	str	r0, [r7, #4]
+    // Enable TIM6 clock if not already enabled
+    RCC->APB1ENR |= (1U << 4);   // TIM6EN bit 4 in APB1ENR
+ 8000460:	4b17      	ldr	r3, [pc, #92]	@ (80004c0 <SPI1_delay_us+0x68>)
+ 8000462:	6c1b      	ldr	r3, [r3, #64]	@ 0x40
+ 8000464:	4a16      	ldr	r2, [pc, #88]	@ (80004c0 <SPI1_delay_us+0x68>)
+ 8000466:	f043 0310 	orr.w	r3, r3, #16
+ 800046a:	6413      	str	r3, [r2, #64]	@ 0x40
+
+    TIM6->CR1  = 0;               // Stop timer, clear config
+ 800046c:	4b15      	ldr	r3, [pc, #84]	@ (80004c4 <SPI1_delay_us+0x6c>)
+ 800046e:	2200      	movs	r2, #0
+ 8000470:	601a      	str	r2, [r3, #0]
+    TIM6->PSC  = 15;              // Prescaler: 45MHz / (44+1) = 1MHz → 1 tick = 1μs
+ 8000472:	4b14      	ldr	r3, [pc, #80]	@ (80004c4 <SPI1_delay_us+0x6c>)
+ 8000474:	220f      	movs	r2, #15
+ 8000476:	61da      	str	r2, [r3, #28]
+    TIM6->ARR  = (us - 1);        // Auto-reload: count up to (us-1), overflow at us ticks
+ 8000478:	4a12      	ldr	r2, [pc, #72]	@ (80004c4 <SPI1_delay_us+0x6c>)
+ 800047a:	687b      	ldr	r3, [r7, #4]
+ 800047c:	3b01      	subs	r3, #1
+ 800047e:	6213      	str	r3, [r2, #32]
+    TIM6->EGR  = (1U << 0);       // UG bit: force update event to load PSC and ARR immediately
+ 8000480:	4b10      	ldr	r3, [pc, #64]	@ (80004c4 <SPI1_delay_us+0x6c>)
+ 8000482:	2201      	movs	r2, #1
+ 8000484:	615a      	str	r2, [r3, #20]
+    TIM6->SR   = 0;               // Clear update flag (UIF) before we start watching it
+ 8000486:	4b0f      	ldr	r3, [pc, #60]	@ (80004c4 <SPI1_delay_us+0x6c>)
+ 8000488:	2200      	movs	r2, #0
+ 800048a:	611a      	str	r2, [r3, #16]
+    TIM6->CR1 |= (1U << 0);       // CEN bit: start counting
+ 800048c:	4b0d      	ldr	r3, [pc, #52]	@ (80004c4 <SPI1_delay_us+0x6c>)
+ 800048e:	681b      	ldr	r3, [r3, #0]
+ 8000490:	4a0c      	ldr	r2, [pc, #48]	@ (80004c4 <SPI1_delay_us+0x6c>)
+ 8000492:	f043 0301 	orr.w	r3, r3, #1
+ 8000496:	6013      	str	r3, [r2, #0]
+
+    // Wait for update event (overflow) — means us microseconds have elapsed
+    while (!(TIM6->SR & (1U << 0)));
+ 8000498:	bf00      	nop
+ 800049a:	4b0a      	ldr	r3, [pc, #40]	@ (80004c4 <SPI1_delay_us+0x6c>)
+ 800049c:	691b      	ldr	r3, [r3, #16]
+ 800049e:	f003 0301 	and.w	r3, r3, #1
+ 80004a2:	2b00      	cmp	r3, #0
+ 80004a4:	d0f9      	beq.n	800049a <SPI1_delay_us+0x42>
+
+    TIM6->CR1 &= ~(1U << 0);      // Stop timer — done
+ 80004a6:	4b07      	ldr	r3, [pc, #28]	@ (80004c4 <SPI1_delay_us+0x6c>)
+ 80004a8:	681b      	ldr	r3, [r3, #0]
+ 80004aa:	4a06      	ldr	r2, [pc, #24]	@ (80004c4 <SPI1_delay_us+0x6c>)
+ 80004ac:	f023 0301 	bic.w	r3, r3, #1
+ 80004b0:	6013      	str	r3, [r2, #0]
+}
+ 80004b2:	bf00      	nop
+ 80004b4:	370c      	adds	r7, #12
+ 80004b6:	46bd      	mov	sp, r7
+ 80004b8:	f85d 7b04 	ldr.w	r7, [sp], #4
+ 80004bc:	4770      	bx	lr
+ 80004be:	bf00      	nop
+ 80004c0:	40023800 	.word	0x40023800
+ 80004c4:	40001000 	.word	0x40001000
+
+080004c8 <w5500_write>:
+
+SPI_FRAME spi;
+network_init network;
+
+void w5500_write(uint16_t len)
+{
+ 80004c8:	b580      	push	{r7, lr}
+ 80004ca:	b084      	sub	sp, #16
+ 80004cc:	af00      	add	r7, sp, #0
+ 80004ce:	4603      	mov	r3, r0
+ 80004d0:	80fb      	strh	r3, [r7, #6]
+    W5500_CS_LOW();                              // Begin transaction
+ 80004d2:	4b1b      	ldr	r3, [pc, #108]	@ (8000540 <w5500_write+0x78>)
+ 80004d4:	695b      	ldr	r3, [r3, #20]
+ 80004d6:	4a1a      	ldr	r2, [pc, #104]	@ (8000540 <w5500_write+0x78>)
+ 80004d8:	f023 0340 	bic.w	r3, r3, #64	@ 0x40
+ 80004dc:	6153      	str	r3, [r2, #20]
+
+    SPI1_TxRx(spi.addr_high);              // Address high byte
+ 80004de:	4b19      	ldr	r3, [pc, #100]	@ (8000544 <w5500_write+0x7c>)
+ 80004e0:	785b      	ldrb	r3, [r3, #1]
+ 80004e2:	4618      	mov	r0, r3
+ 80004e4:	f7ff ff8e 	bl	8000404 <SPI1_TxRx>
+    SPI1_TxRx( spi.addr_low);              // Address low byte
+ 80004e8:	4b16      	ldr	r3, [pc, #88]	@ (8000544 <w5500_write+0x7c>)
+ 80004ea:	781b      	ldrb	r3, [r3, #0]
+ 80004ec:	4618      	mov	r0, r3
+ 80004ee:	f7ff ff89 	bl	8000404 <SPI1_TxRx>
+    SPI1_TxRx(W5500_CTRL_WRITE(spi.bsb));           // Control: BSB + Write + VDM
+ 80004f2:	4b14      	ldr	r3, [pc, #80]	@ (8000544 <w5500_write+0x7c>)
+ 80004f4:	789b      	ldrb	r3, [r3, #2]
+ 80004f6:	b25b      	sxtb	r3, r3
+ 80004f8:	00db      	lsls	r3, r3, #3
+ 80004fa:	b25b      	sxtb	r3, r3
+ 80004fc:	f043 0304 	orr.w	r3, r3, #4
+ 8000500:	b25b      	sxtb	r3, r3
+ 8000502:	b2db      	uxtb	r3, r3
+ 8000504:	4618      	mov	r0, r3
+ 8000506:	f7ff ff7d 	bl	8000404 <SPI1_TxRx>
+
+    for (uint16_t i = 0; i < len; i++) {
+ 800050a:	2300      	movs	r3, #0
+ 800050c:	81fb      	strh	r3, [r7, #14]
+ 800050e:	e009      	b.n	8000524 <w5500_write+0x5c>
+        SPI1_TxRx(spi.tx_data[i]);                       // Send each data byte
+ 8000510:	89fb      	ldrh	r3, [r7, #14]
+ 8000512:	4a0c      	ldr	r2, [pc, #48]	@ (8000544 <w5500_write+0x7c>)
+ 8000514:	4413      	add	r3, r2
+ 8000516:	78db      	ldrb	r3, [r3, #3]
+ 8000518:	4618      	mov	r0, r3
+ 800051a:	f7ff ff73 	bl	8000404 <SPI1_TxRx>
+    for (uint16_t i = 0; i < len; i++) {
+ 800051e:	89fb      	ldrh	r3, [r7, #14]
+ 8000520:	3301      	adds	r3, #1
+ 8000522:	81fb      	strh	r3, [r7, #14]
+ 8000524:	89fa      	ldrh	r2, [r7, #14]
+ 8000526:	88fb      	ldrh	r3, [r7, #6]
+ 8000528:	429a      	cmp	r2, r3
+ 800052a:	d3f1      	bcc.n	8000510 <w5500_write+0x48>
+    }
+
+    W5500_CS_HIGH();                             // End transaction
+ 800052c:	4b04      	ldr	r3, [pc, #16]	@ (8000540 <w5500_write+0x78>)
+ 800052e:	695b      	ldr	r3, [r3, #20]
+ 8000530:	4a03      	ldr	r2, [pc, #12]	@ (8000540 <w5500_write+0x78>)
+ 8000532:	f043 0340 	orr.w	r3, r3, #64	@ 0x40
+ 8000536:	6153      	str	r3, [r2, #20]
+}
+ 8000538:	bf00      	nop
+ 800053a:	3710      	adds	r7, #16
+ 800053c:	46bd      	mov	sp, r7
+ 800053e:	bd80      	pop	{r7, pc}
+ 8000540:	40020400 	.word	0x40020400
+ 8000544:	20000030 	.word	0x20000030
+
+08000548 <w5500_read>:
+//   real register data.
+//   So we ignore return values for the 3 header bytes.
+//
+// ════════════════════════════════════════════════════════════════════
+void w5500_read(uint16_t len)
+{
+ 8000548:	b590      	push	{r4, r7, lr}
+ 800054a:	b085      	sub	sp, #20
+ 800054c:	af00      	add	r7, sp, #0
+ 800054e:	4603      	mov	r3, r0
+ 8000550:	80fb      	strh	r3, [r7, #6]
+    W5500_CS_LOW();
+ 8000552:	4b1a      	ldr	r3, [pc, #104]	@ (80005bc <w5500_read+0x74>)
+ 8000554:	695b      	ldr	r3, [r3, #20]
+ 8000556:	4a19      	ldr	r2, [pc, #100]	@ (80005bc <w5500_read+0x74>)
+ 8000558:	f023 0340 	bic.w	r3, r3, #64	@ 0x40
+ 800055c:	6153      	str	r3, [r2, #20]
+
+    SPI1_TxRx(spi.addr_high);              // Address high (discard RX)
+ 800055e:	4b18      	ldr	r3, [pc, #96]	@ (80005c0 <w5500_read+0x78>)
+ 8000560:	785b      	ldrb	r3, [r3, #1]
+ 8000562:	4618      	mov	r0, r3
+ 8000564:	f7ff ff4e 	bl	8000404 <SPI1_TxRx>
+    SPI1_TxRx(spi.addr_low);              // Address low  (discard RX)
+ 8000568:	4b15      	ldr	r3, [pc, #84]	@ (80005c0 <w5500_read+0x78>)
+ 800056a:	781b      	ldrb	r3, [r3, #0]
+ 800056c:	4618      	mov	r0, r3
+ 800056e:	f7ff ff49 	bl	8000404 <SPI1_TxRx>
+    SPI1_TxRx(W5500_CTRL_READ(spi.bsb));            // Control byte (discard RX)
+ 8000572:	4b13      	ldr	r3, [pc, #76]	@ (80005c0 <w5500_read+0x78>)
+ 8000574:	789b      	ldrb	r3, [r3, #2]
+ 8000576:	00db      	lsls	r3, r3, #3
+ 8000578:	b2db      	uxtb	r3, r3
+ 800057a:	4618      	mov	r0, r3
+ 800057c:	f7ff ff42 	bl	8000404 <SPI1_TxRx>
+
+    for (uint16_t i = 0; i < len; i++) {
+ 8000580:	2300      	movs	r3, #0
+ 8000582:	81fb      	strh	r3, [r7, #14]
+ 8000584:	e00c      	b.n	80005a0 <w5500_read+0x58>
+        spi.rx_data[i] = SPI1_TxRx(0x00);               // Send dummy 0x00, COLLECT the response
+ 8000586:	89fc      	ldrh	r4, [r7, #14]
+ 8000588:	2000      	movs	r0, #0
+ 800058a:	f7ff ff3b 	bl	8000404 <SPI1_TxRx>
+ 800058e:	4603      	mov	r3, r0
+ 8000590:	461a      	mov	r2, r3
+ 8000592:	4b0b      	ldr	r3, [pc, #44]	@ (80005c0 <w5500_read+0x78>)
+ 8000594:	4423      	add	r3, r4
+ 8000596:	f883 2067 	strb.w	r2, [r3, #103]	@ 0x67
+    for (uint16_t i = 0; i < len; i++) {
+ 800059a:	89fb      	ldrh	r3, [r7, #14]
+ 800059c:	3301      	adds	r3, #1
+ 800059e:	81fb      	strh	r3, [r7, #14]
+ 80005a0:	89fa      	ldrh	r2, [r7, #14]
+ 80005a2:	88fb      	ldrh	r3, [r7, #6]
+ 80005a4:	429a      	cmp	r2, r3
+ 80005a6:	d3ee      	bcc.n	8000586 <w5500_read+0x3e>
+    }
+
+    W5500_CS_HIGH();
+ 80005a8:	4b04      	ldr	r3, [pc, #16]	@ (80005bc <w5500_read+0x74>)
+ 80005aa:	695b      	ldr	r3, [r3, #20]
+ 80005ac:	4a03      	ldr	r2, [pc, #12]	@ (80005bc <w5500_read+0x74>)
+ 80005ae:	f043 0340 	orr.w	r3, r3, #64	@ 0x40
+ 80005b2:	6153      	str	r3, [r2, #20]
+}
+ 80005b4:	bf00      	nop
+ 80005b6:	3714      	adds	r7, #20
+ 80005b8:	46bd      	mov	sp, r7
+ 80005ba:	bd90      	pop	{r4, r7, pc}
+ 80005bc:	40020400 	.word	0x40020400
+ 80005c0:	20000030 	.word	0x20000030
+
+080005c4 <w5500_write8>:
+//  For 16-bit values, you MUST send MSB first.
+//  Example: 0x01F4 (500 decimal) → send 0x01 first, then 0xF4
+// ════════════════════════════════════════════════════════════════════
+
+void w5500_write8(uint16_t addr, uint8_t bsb, uint8_t val)
+{
+ 80005c4:	b580      	push	{r7, lr}
+ 80005c6:	b082      	sub	sp, #8
+ 80005c8:	af00      	add	r7, sp, #0
+ 80005ca:	4603      	mov	r3, r0
+ 80005cc:	80fb      	strh	r3, [r7, #6]
+ 80005ce:	460b      	mov	r3, r1
+ 80005d0:	717b      	strb	r3, [r7, #5]
+ 80005d2:	4613      	mov	r3, r2
+ 80005d4:	713b      	strb	r3, [r7, #4]
+    spi.addr_high 	= ((addr >> 8) & 0xFF);
+ 80005d6:	88fb      	ldrh	r3, [r7, #6]
+ 80005d8:	0a1b      	lsrs	r3, r3, #8
+ 80005da:	b29b      	uxth	r3, r3
+ 80005dc:	b2da      	uxtb	r2, r3
+ 80005de:	4b09      	ldr	r3, [pc, #36]	@ (8000604 <w5500_write8+0x40>)
+ 80005e0:	705a      	strb	r2, [r3, #1]
+    spi.addr_low 	= ((addr >> 0) & 0xFF);
+ 80005e2:	88fb      	ldrh	r3, [r7, #6]
+ 80005e4:	b2da      	uxtb	r2, r3
+ 80005e6:	4b07      	ldr	r3, [pc, #28]	@ (8000604 <w5500_write8+0x40>)
+ 80005e8:	701a      	strb	r2, [r3, #0]
+    spi.bsb 		= bsb;
+ 80005ea:	4a06      	ldr	r2, [pc, #24]	@ (8000604 <w5500_write8+0x40>)
+ 80005ec:	797b      	ldrb	r3, [r7, #5]
+ 80005ee:	7093      	strb	r3, [r2, #2]
+    spi.tx_data[0]		= val;
+ 80005f0:	4a04      	ldr	r2, [pc, #16]	@ (8000604 <w5500_write8+0x40>)
+ 80005f2:	793b      	ldrb	r3, [r7, #4]
+ 80005f4:	70d3      	strb	r3, [r2, #3]
+	w5500_write(1);
+ 80005f6:	2001      	movs	r0, #1
+ 80005f8:	f7ff ff66 	bl	80004c8 <w5500_write>
+}
+ 80005fc:	bf00      	nop
+ 80005fe:	3708      	adds	r7, #8
+ 8000600:	46bd      	mov	sp, r7
+ 8000602:	bd80      	pop	{r7, pc}
+ 8000604:	20000030 	.word	0x20000030
+
+08000608 <w5500_write16>:
+
+
+void w5500_write16(uint16_t addr, uint8_t bsb, uint16_t val)
+{
+ 8000608:	b580      	push	{r7, lr}
+ 800060a:	b082      	sub	sp, #8
+ 800060c:	af00      	add	r7, sp, #0
+ 800060e:	4603      	mov	r3, r0
+ 8000610:	80fb      	strh	r3, [r7, #6]
+ 8000612:	460b      	mov	r3, r1
+ 8000614:	717b      	strb	r3, [r7, #5]
+ 8000616:	4613      	mov	r3, r2
+ 8000618:	807b      	strh	r3, [r7, #2]
+	spi.addr_high 	= ((addr >> 8) & 0xFF);
+ 800061a:	88fb      	ldrh	r3, [r7, #6]
+ 800061c:	0a1b      	lsrs	r3, r3, #8
+ 800061e:	b29b      	uxth	r3, r3
+ 8000620:	b2da      	uxtb	r2, r3
+ 8000622:	4b0d      	ldr	r3, [pc, #52]	@ (8000658 <w5500_write16+0x50>)
+ 8000624:	705a      	strb	r2, [r3, #1]
+	spi.addr_low 	= ((addr >> 0) & 0xFF);
+ 8000626:	88fb      	ldrh	r3, [r7, #6]
+ 8000628:	b2da      	uxtb	r2, r3
+ 800062a:	4b0b      	ldr	r3, [pc, #44]	@ (8000658 <w5500_write16+0x50>)
+ 800062c:	701a      	strb	r2, [r3, #0]
+	spi.bsb 		= bsb;
+ 800062e:	4a0a      	ldr	r2, [pc, #40]	@ (8000658 <w5500_write16+0x50>)
+ 8000630:	797b      	ldrb	r3, [r7, #5]
+ 8000632:	7093      	strb	r3, [r2, #2]
+
+    spi.tx_data[0] = (val >> 8) & 0xFF;   // MSB first (big-endian for W5500)
+ 8000634:	887b      	ldrh	r3, [r7, #2]
+ 8000636:	0a1b      	lsrs	r3, r3, #8
+ 8000638:	b29b      	uxth	r3, r3
+ 800063a:	b2da      	uxtb	r2, r3
+ 800063c:	4b06      	ldr	r3, [pc, #24]	@ (8000658 <w5500_write16+0x50>)
+ 800063e:	70da      	strb	r2, [r3, #3]
+    spi.tx_data[1] =  val       & 0xFF;   // LSB second
+ 8000640:	887b      	ldrh	r3, [r7, #2]
+ 8000642:	b2da      	uxtb	r2, r3
+ 8000644:	4b04      	ldr	r3, [pc, #16]	@ (8000658 <w5500_write16+0x50>)
+ 8000646:	711a      	strb	r2, [r3, #4]
+    w5500_write(2);
+ 8000648:	2002      	movs	r0, #2
+ 800064a:	f7ff ff3d 	bl	80004c8 <w5500_write>
+}
+ 800064e:	bf00      	nop
+ 8000650:	3708      	adds	r7, #8
+ 8000652:	46bd      	mov	sp, r7
+ 8000654:	bd80      	pop	{r7, pc}
+ 8000656:	bf00      	nop
+ 8000658:	20000030 	.word	0x20000030
+
+0800065c <w5500_read8>:
+
+uint8_t w5500_read8(uint16_t addr, uint8_t bsb)
+{
+ 800065c:	b580      	push	{r7, lr}
+ 800065e:	b082      	sub	sp, #8
+ 8000660:	af00      	add	r7, sp, #0
+ 8000662:	4603      	mov	r3, r0
+ 8000664:	460a      	mov	r2, r1
+ 8000666:	80fb      	strh	r3, [r7, #6]
+ 8000668:	4613      	mov	r3, r2
+ 800066a:	717b      	strb	r3, [r7, #5]
+	spi.addr_high 	= ((addr >> 8) & 0xFF);
+ 800066c:	88fb      	ldrh	r3, [r7, #6]
+ 800066e:	0a1b      	lsrs	r3, r3, #8
+ 8000670:	b29b      	uxth	r3, r3
+ 8000672:	b2da      	uxtb	r2, r3
+ 8000674:	4b09      	ldr	r3, [pc, #36]	@ (800069c <w5500_read8+0x40>)
+ 8000676:	705a      	strb	r2, [r3, #1]
+	spi.addr_low 	= ((addr >> 0) & 0xFF);
+ 8000678:	88fb      	ldrh	r3, [r7, #6]
+ 800067a:	b2da      	uxtb	r2, r3
+ 800067c:	4b07      	ldr	r3, [pc, #28]	@ (800069c <w5500_read8+0x40>)
+ 800067e:	701a      	strb	r2, [r3, #0]
+	spi.bsb 		= bsb;
+ 8000680:	4a06      	ldr	r2, [pc, #24]	@ (800069c <w5500_read8+0x40>)
+ 8000682:	797b      	ldrb	r3, [r7, #5]
+ 8000684:	7093      	strb	r3, [r2, #2]
+    w5500_read(1);
+ 8000686:	2001      	movs	r0, #1
+ 8000688:	f7ff ff5e 	bl	8000548 <w5500_read>
+    return spi.rx_data[0];
+ 800068c:	4b03      	ldr	r3, [pc, #12]	@ (800069c <w5500_read8+0x40>)
+ 800068e:	f893 3067 	ldrb.w	r3, [r3, #103]	@ 0x67
+}
+ 8000692:	4618      	mov	r0, r3
+ 8000694:	3708      	adds	r7, #8
+ 8000696:	46bd      	mov	sp, r7
+ 8000698:	bd80      	pop	{r7, pc}
+ 800069a:	bf00      	nop
+ 800069c:	20000030 	.word	0x20000030
+
+080006a0 <w5500_read16>:
+
+uint16_t w5500_read16(uint16_t addr, uint8_t bsb)
+{
+ 80006a0:	b580      	push	{r7, lr}
+ 80006a2:	b082      	sub	sp, #8
+ 80006a4:	af00      	add	r7, sp, #0
+ 80006a6:	4603      	mov	r3, r0
+ 80006a8:	460a      	mov	r2, r1
+ 80006aa:	80fb      	strh	r3, [r7, #6]
+ 80006ac:	4613      	mov	r3, r2
+ 80006ae:	717b      	strb	r3, [r7, #5]
+	spi.addr_high 	= ((addr >> 8) & 0xFF);
+ 80006b0:	88fb      	ldrh	r3, [r7, #6]
+ 80006b2:	0a1b      	lsrs	r3, r3, #8
+ 80006b4:	b29b      	uxth	r3, r3
+ 80006b6:	b2da      	uxtb	r2, r3
+ 80006b8:	4b0e      	ldr	r3, [pc, #56]	@ (80006f4 <w5500_read16+0x54>)
+ 80006ba:	705a      	strb	r2, [r3, #1]
+	spi.addr_low 	= ((addr >> 0) & 0xFF);
+ 80006bc:	88fb      	ldrh	r3, [r7, #6]
+ 80006be:	b2da      	uxtb	r2, r3
+ 80006c0:	4b0c      	ldr	r3, [pc, #48]	@ (80006f4 <w5500_read16+0x54>)
+ 80006c2:	701a      	strb	r2, [r3, #0]
+	spi.bsb 		= bsb;
+ 80006c4:	4a0b      	ldr	r2, [pc, #44]	@ (80006f4 <w5500_read16+0x54>)
+ 80006c6:	797b      	ldrb	r3, [r7, #5]
+ 80006c8:	7093      	strb	r3, [r2, #2]
+    w5500_read(2);
+ 80006ca:	2002      	movs	r0, #2
+ 80006cc:	f7ff ff3c 	bl	8000548 <w5500_read>
+    // Reassemble: W5500 sent MSB first, reconstruct as host 16-bit
+    return ((uint16_t)spi.rx_data[0] << 8) | (uint16_t)spi.rx_data[1];
+ 80006d0:	4b08      	ldr	r3, [pc, #32]	@ (80006f4 <w5500_read16+0x54>)
+ 80006d2:	f893 3067 	ldrb.w	r3, [r3, #103]	@ 0x67
+ 80006d6:	b21b      	sxth	r3, r3
+ 80006d8:	021b      	lsls	r3, r3, #8
+ 80006da:	b21a      	sxth	r2, r3
+ 80006dc:	4b05      	ldr	r3, [pc, #20]	@ (80006f4 <w5500_read16+0x54>)
+ 80006de:	f893 3068 	ldrb.w	r3, [r3, #104]	@ 0x68
+ 80006e2:	b21b      	sxth	r3, r3
+ 80006e4:	4313      	orrs	r3, r2
+ 80006e6:	b21b      	sxth	r3, r3
+ 80006e8:	b29b      	uxth	r3, r3
+}
+ 80006ea:	4618      	mov	r0, r3
+ 80006ec:	3708      	adds	r7, #8
+ 80006ee:	46bd      	mov	sp, r7
+ 80006f0:	bd80      	pop	{r7, pc}
+ 80006f2:	bf00      	nop
+ 80006f4:	20000030 	.word	0x20000030
+
+080006f8 <w5500_hw_reset>:
+// ════════════════════════════════════════════════════════════════════
+//  CHIP CONTROL
+// ════════════════════════════════════════════════════════════════════
+
+void w5500_hw_reset(void)
+{
+ 80006f8:	b580      	push	{r7, lr}
+ 80006fa:	b082      	sub	sp, #8
+ 80006fc:	af00      	add	r7, sp, #0
+    // W5500 RST pin is active LOW, minimum pulse = 500μs
+    // After release, chip needs ~150ms for internal PLL to lock
+
+    W5500_RST_LOW();
+ 80006fe:	4b0f      	ldr	r3, [pc, #60]	@ (800073c <w5500_hw_reset+0x44>)
+ 8000700:	695b      	ldr	r3, [r3, #20]
+ 8000702:	4a0e      	ldr	r2, [pc, #56]	@ (800073c <w5500_hw_reset+0x44>)
+ 8000704:	f423 7300 	bic.w	r3, r3, #512	@ 0x200
+ 8000708:	6153      	str	r3, [r2, #20]
+    SPI1_delay_us(600);        // Hold reset low for 600μs (> 500μs minimum)
+ 800070a:	f44f 7016 	mov.w	r0, #600	@ 0x258
+ 800070e:	f7ff fea3 	bl	8000458 <SPI1_delay_us>
+    W5500_RST_HIGH();
+ 8000712:	4b0a      	ldr	r3, [pc, #40]	@ (800073c <w5500_hw_reset+0x44>)
+ 8000714:	695b      	ldr	r3, [r3, #20]
+ 8000716:	4a09      	ldr	r2, [pc, #36]	@ (800073c <w5500_hw_reset+0x44>)
+ 8000718:	f443 7300 	orr.w	r3, r3, #512	@ 0x200
+ 800071c:	6153      	str	r3, [r2, #20]
+    W5500_DELAY_MS(200);       // Wait 200ms for chip to fully initialise
+ 800071e:	2300      	movs	r3, #0
+ 8000720:	607b      	str	r3, [r7, #4]
+ 8000722:	e002      	b.n	800072a <w5500_hw_reset+0x32>
+ 8000724:	687b      	ldr	r3, [r7, #4]
+ 8000726:	3301      	adds	r3, #1
+ 8000728:	607b      	str	r3, [r7, #4]
+ 800072a:	687b      	ldr	r3, [r7, #4]
+ 800072c:	4a04      	ldr	r2, [pc, #16]	@ (8000740 <w5500_hw_reset+0x48>)
+ 800072e:	4293      	cmp	r3, r2
+ 8000730:	d9f8      	bls.n	8000724 <w5500_hw_reset+0x2c>
+    // If your SPI is still not working after this, increase to 300ms
+}
+ 8000732:	bf00      	nop
+ 8000734:	bf00      	nop
+ 8000736:	3708      	adds	r7, #8
+ 8000738:	46bd      	mov	sp, r7
+ 800073a:	bd80      	pop	{r7, pc}
+ 800073c:	40020000 	.word	0x40020000
+ 8000740:	001869ff 	.word	0x001869ff
+
+08000744 <w5500_get_version>:
+    uint32_t timeout = 10000;
+    while ((w5500_read8(REG_MR, BSB_COMMON) & MR_RST) && (timeout-- > 0));
+}
+
+uint8_t w5500_get_version(void)
+{
+ 8000744:	b580      	push	{r7, lr}
+ 8000746:	af00      	add	r7, sp, #0
+    // VERSIONR register always returns 0x04 for W5500.
+    // If you get anything else, your SPI wiring or timing is wrong.
+    // This is your first sanity check — call it right after hw_reset.
+    return w5500_read8(REG_VERSIONR, BSB_COMMON);
+ 8000748:	2100      	movs	r1, #0
+ 800074a:	2039      	movs	r0, #57	@ 0x39
+ 800074c:	f7ff ff86 	bl	800065c <w5500_read8>
+ 8000750:	4603      	mov	r3, r0
+}
+ 8000752:	4618      	mov	r0, r3
+ 8000754:	bd80      	pop	{r7, pc}
+
+08000756 <w5500_link_up>:
+
+uint8_t w5500_link_up(void)
+{
+ 8000756:	b580      	push	{r7, lr}
+ 8000758:	b082      	sub	sp, #8
+ 800075a:	af00      	add	r7, sp, #0
+    // PHYCFGR bit0 = LNK: 1 = link established (cable connected + partner found)
+    // Always check this before transmitting — if no link, packets go nowhere
+    uint8_t phycfgr = w5500_read8(REG_PHYCFGR, BSB_COMMON);
+ 800075c:	2100      	movs	r1, #0
+ 800075e:	202e      	movs	r0, #46	@ 0x2e
+ 8000760:	f7ff ff7c 	bl	800065c <w5500_read8>
+ 8000764:	4603      	mov	r3, r0
+ 8000766:	71fb      	strb	r3, [r7, #7]
+    return (phycfgr & PHYCFGR_LNK) ? 1 : 0;
+ 8000768:	79fb      	ldrb	r3, [r7, #7]
+ 800076a:	f003 0301 	and.w	r3, r3, #1
+ 800076e:	b2db      	uxtb	r3, r3
+}
+ 8000770:	4618      	mov	r0, r3
+ 8000772:	3708      	adds	r7, #8
+ 8000774:	46bd      	mov	sp, r7
+ 8000776:	bd80      	pop	{r7, pc}
+
+08000778 <config_network>:
+//  NETWORK CONFIGURATION
+//  Write into W5500 Common Registers.
+//  Order matters: set gateway FIRST, then subnet, then MAC, then IP.
+// ════════════════════════════════════════════════════════════════════
+void config_network(void)
+{
+ 8000778:	b480      	push	{r7}
+ 800077a:	b087      	sub	sp, #28
+ 800077c:	af00      	add	r7, sp, #0
+
+    memcpy(network.mac,        (uint8_t[]){0xDE,0xAD,0xBE,0xEF,0xFE,0x01}, 6);
+ 800077e:	4a14      	ldr	r2, [pc, #80]	@ (80007d0 <config_network+0x58>)
+ 8000780:	f107 0310 	add.w	r3, r7, #16
+ 8000784:	e892 0003 	ldmia.w	r2, {r0, r1}
+ 8000788:	6018      	str	r0, [r3, #0]
+ 800078a:	3304      	adds	r3, #4
+ 800078c:	8019      	strh	r1, [r3, #0]
+ 800078e:	4b11      	ldr	r3, [pc, #68]	@ (80007d4 <config_network+0x5c>)
+ 8000790:	330c      	adds	r3, #12
+ 8000792:	f107 0210 	add.w	r2, r7, #16
+ 8000796:	e892 0003 	ldmia.w	r2, {r0, r1}
+ 800079a:	6018      	str	r0, [r3, #0]
+ 800079c:	3304      	adds	r3, #4
+ 800079e:	8019      	strh	r1, [r3, #0]
+    memcpy(network.ip_addr,    (uint8_t[]){192, 168, 1, 100},               4);
+ 80007a0:	4b0d      	ldr	r3, [pc, #52]	@ (80007d8 <config_network+0x60>)
+ 80007a2:	681b      	ldr	r3, [r3, #0]
+ 80007a4:	60fb      	str	r3, [r7, #12]
+ 80007a6:	68fb      	ldr	r3, [r7, #12]
+ 80007a8:	4a0a      	ldr	r2, [pc, #40]	@ (80007d4 <config_network+0x5c>)
+ 80007aa:	6013      	str	r3, [r2, #0]
+    memcpy(network.gateway_ip, (uint8_t[]){192, 168, 1, 1  },               4);
+ 80007ac:	4b0b      	ldr	r3, [pc, #44]	@ (80007dc <config_network+0x64>)
+ 80007ae:	681b      	ldr	r3, [r3, #0]
+ 80007b0:	60bb      	str	r3, [r7, #8]
+ 80007b2:	68bb      	ldr	r3, [r7, #8]
+ 80007b4:	4a07      	ldr	r2, [pc, #28]	@ (80007d4 <config_network+0x5c>)
+ 80007b6:	6053      	str	r3, [r2, #4]
+    memcpy(network.subnet,     (uint8_t[]){255, 255, 255, 0},               4);
+ 80007b8:	4b09      	ldr	r3, [pc, #36]	@ (80007e0 <config_network+0x68>)
+ 80007ba:	681b      	ldr	r3, [r3, #0]
+ 80007bc:	607b      	str	r3, [r7, #4]
+ 80007be:	687b      	ldr	r3, [r7, #4]
+ 80007c0:	4a04      	ldr	r2, [pc, #16]	@ (80007d4 <config_network+0x5c>)
+ 80007c2:	6093      	str	r3, [r2, #8]
+}
+ 80007c4:	bf00      	nop
+ 80007c6:	371c      	adds	r7, #28
+ 80007c8:	46bd      	mov	sp, r7
+ 80007ca:	f85d 7b04 	ldr.w	r7, [sp], #4
+ 80007ce:	4770      	bx	lr
+ 80007d0:	08001674 	.word	0x08001674
+ 80007d4:	200000fc 	.word	0x200000fc
+ 80007d8:	0800167c 	.word	0x0800167c
+ 80007dc:	08001680 	.word	0x08001680
+ 80007e0:	08001684 	.word	0x08001684
+
+080007e4 <w5500_set_mac>:
+
+void w5500_set_mac()
+{
+ 80007e4:	b580      	push	{r7, lr}
+ 80007e6:	b082      	sub	sp, #8
+ 80007e8:	af00      	add	r7, sp, #0
+    // mac = pointer to 6-byte array e.g. {0xDE,0xAD,0xBE,0xEF,0xFE,0x01}
+    // Pick a MAC that starts with DE:AD or 02:xx to avoid conflicts with real NICs
+	spi.addr_high 	= (REG_SHAR >> 8);
+ 80007ea:	4b11      	ldr	r3, [pc, #68]	@ (8000830 <w5500_set_mac+0x4c>)
+ 80007ec:	2200      	movs	r2, #0
+ 80007ee:	705a      	strb	r2, [r3, #1]
+	spi.addr_low 	= (REG_SHAR >> 0);;
+ 80007f0:	4b0f      	ldr	r3, [pc, #60]	@ (8000830 <w5500_set_mac+0x4c>)
+ 80007f2:	2209      	movs	r2, #9
+ 80007f4:	701a      	strb	r2, [r3, #0]
+	spi.bsb = BSB_COMMON;
+ 80007f6:	4b0e      	ldr	r3, [pc, #56]	@ (8000830 <w5500_set_mac+0x4c>)
+ 80007f8:	2200      	movs	r2, #0
+ 80007fa:	709a      	strb	r2, [r3, #2]
+	for (uint8_t i = 0; i < 6; i++) spi.tx_data[i]  = network.mac[i];
+ 80007fc:	2300      	movs	r3, #0
+ 80007fe:	71fb      	strb	r3, [r7, #7]
+ 8000800:	e00b      	b.n	800081a <w5500_set_mac+0x36>
+ 8000802:	79fa      	ldrb	r2, [r7, #7]
+ 8000804:	79fb      	ldrb	r3, [r7, #7]
+ 8000806:	490b      	ldr	r1, [pc, #44]	@ (8000834 <w5500_set_mac+0x50>)
+ 8000808:	440a      	add	r2, r1
+ 800080a:	7b11      	ldrb	r1, [r2, #12]
+ 800080c:	4a08      	ldr	r2, [pc, #32]	@ (8000830 <w5500_set_mac+0x4c>)
+ 800080e:	4413      	add	r3, r2
+ 8000810:	460a      	mov	r2, r1
+ 8000812:	70da      	strb	r2, [r3, #3]
+ 8000814:	79fb      	ldrb	r3, [r7, #7]
+ 8000816:	3301      	adds	r3, #1
+ 8000818:	71fb      	strb	r3, [r7, #7]
+ 800081a:	79fb      	ldrb	r3, [r7, #7]
+ 800081c:	2b05      	cmp	r3, #5
+ 800081e:	d9f0      	bls.n	8000802 <w5500_set_mac+0x1e>
+
+    w5500_write(6);
+ 8000820:	2006      	movs	r0, #6
+ 8000822:	f7ff fe51 	bl	80004c8 <w5500_write>
+}
+ 8000826:	bf00      	nop
+ 8000828:	3708      	adds	r7, #8
+ 800082a:	46bd      	mov	sp, r7
+ 800082c:	bd80      	pop	{r7, pc}
+ 800082e:	bf00      	nop
+ 8000830:	20000030 	.word	0x20000030
+ 8000834:	200000fc 	.word	0x200000fc
+
+08000838 <w5500_set_ip>:
+
+void w5500_set_ip( )
+{
+ 8000838:	b580      	push	{r7, lr}
+ 800083a:	b082      	sub	sp, #8
+ 800083c:	af00      	add	r7, sp, #0
+	spi.addr_high 	= (REG_SIPR >> 8);
+ 800083e:	4b10      	ldr	r3, [pc, #64]	@ (8000880 <w5500_set_ip+0x48>)
+ 8000840:	2200      	movs	r2, #0
+ 8000842:	705a      	strb	r2, [r3, #1]
+	spi.addr_low 	= (REG_SIPR >> 0);;
+ 8000844:	4b0e      	ldr	r3, [pc, #56]	@ (8000880 <w5500_set_ip+0x48>)
+ 8000846:	220f      	movs	r2, #15
+ 8000848:	701a      	strb	r2, [r3, #0]
+	spi.bsb = BSB_COMMON;
+ 800084a:	4b0d      	ldr	r3, [pc, #52]	@ (8000880 <w5500_set_ip+0x48>)
+ 800084c:	2200      	movs	r2, #0
+ 800084e:	709a      	strb	r2, [r3, #2]
+	for (uint8_t i = 0; i < 6; i++) spi.tx_data[i]  = network.ip_addr[i];
+ 8000850:	2300      	movs	r3, #0
+ 8000852:	71fb      	strb	r3, [r7, #7]
+ 8000854:	e00a      	b.n	800086c <w5500_set_ip+0x34>
+ 8000856:	79fa      	ldrb	r2, [r7, #7]
+ 8000858:	79fb      	ldrb	r3, [r7, #7]
+ 800085a:	490a      	ldr	r1, [pc, #40]	@ (8000884 <w5500_set_ip+0x4c>)
+ 800085c:	5c89      	ldrb	r1, [r1, r2]
+ 800085e:	4a08      	ldr	r2, [pc, #32]	@ (8000880 <w5500_set_ip+0x48>)
+ 8000860:	4413      	add	r3, r2
+ 8000862:	460a      	mov	r2, r1
+ 8000864:	70da      	strb	r2, [r3, #3]
+ 8000866:	79fb      	ldrb	r3, [r7, #7]
+ 8000868:	3301      	adds	r3, #1
+ 800086a:	71fb      	strb	r3, [r7, #7]
+ 800086c:	79fb      	ldrb	r3, [r7, #7]
+ 800086e:	2b05      	cmp	r3, #5
+ 8000870:	d9f1      	bls.n	8000856 <w5500_set_ip+0x1e>
+    w5500_write(4);
+ 8000872:	2004      	movs	r0, #4
+ 8000874:	f7ff fe28 	bl	80004c8 <w5500_write>
+}
+ 8000878:	bf00      	nop
+ 800087a:	3708      	adds	r7, #8
+ 800087c:	46bd      	mov	sp, r7
+ 800087e:	bd80      	pop	{r7, pc}
+ 8000880:	20000030 	.word	0x20000030
+ 8000884:	200000fc 	.word	0x200000fc
+
+08000888 <w5500_set_gateway>:
+
+void w5500_set_gateway()
+{
+ 8000888:	b580      	push	{r7, lr}
+ 800088a:	b082      	sub	sp, #8
+ 800088c:	af00      	add	r7, sp, #0
+	spi.addr_high 	= (REG_GAR >> 8);
+ 800088e:	4b11      	ldr	r3, [pc, #68]	@ (80008d4 <w5500_set_gateway+0x4c>)
+ 8000890:	2200      	movs	r2, #0
+ 8000892:	705a      	strb	r2, [r3, #1]
+	spi.addr_low 	= (REG_GAR >> 0);;
+ 8000894:	4b0f      	ldr	r3, [pc, #60]	@ (80008d4 <w5500_set_gateway+0x4c>)
+ 8000896:	2201      	movs	r2, #1
+ 8000898:	701a      	strb	r2, [r3, #0]
+	spi.bsb = BSB_COMMON;
+ 800089a:	4b0e      	ldr	r3, [pc, #56]	@ (80008d4 <w5500_set_gateway+0x4c>)
+ 800089c:	2200      	movs	r2, #0
+ 800089e:	709a      	strb	r2, [r3, #2]
+	for (uint8_t i = 0; i < 6; i++) spi.tx_data[i]  = network.gateway_ip[i];
+ 80008a0:	2300      	movs	r3, #0
+ 80008a2:	71fb      	strb	r3, [r7, #7]
+ 80008a4:	e00b      	b.n	80008be <w5500_set_gateway+0x36>
+ 80008a6:	79fa      	ldrb	r2, [r7, #7]
+ 80008a8:	79fb      	ldrb	r3, [r7, #7]
+ 80008aa:	490b      	ldr	r1, [pc, #44]	@ (80008d8 <w5500_set_gateway+0x50>)
+ 80008ac:	440a      	add	r2, r1
+ 80008ae:	7911      	ldrb	r1, [r2, #4]
+ 80008b0:	4a08      	ldr	r2, [pc, #32]	@ (80008d4 <w5500_set_gateway+0x4c>)
+ 80008b2:	4413      	add	r3, r2
+ 80008b4:	460a      	mov	r2, r1
+ 80008b6:	70da      	strb	r2, [r3, #3]
+ 80008b8:	79fb      	ldrb	r3, [r7, #7]
+ 80008ba:	3301      	adds	r3, #1
+ 80008bc:	71fb      	strb	r3, [r7, #7]
+ 80008be:	79fb      	ldrb	r3, [r7, #7]
+ 80008c0:	2b05      	cmp	r3, #5
+ 80008c2:	d9f0      	bls.n	80008a6 <w5500_set_gateway+0x1e>
+    w5500_write(4);
+ 80008c4:	2004      	movs	r0, #4
+ 80008c6:	f7ff fdff 	bl	80004c8 <w5500_write>
+}
+ 80008ca:	bf00      	nop
+ 80008cc:	3708      	adds	r7, #8
+ 80008ce:	46bd      	mov	sp, r7
+ 80008d0:	bd80      	pop	{r7, pc}
+ 80008d2:	bf00      	nop
+ 80008d4:	20000030 	.word	0x20000030
+ 80008d8:	200000fc 	.word	0x200000fc
+
+080008dc <w5500_set_subnet>:
+
+void w5500_set_subnet()
+{
+ 80008dc:	b580      	push	{r7, lr}
+ 80008de:	b082      	sub	sp, #8
+ 80008e0:	af00      	add	r7, sp, #0
+	spi.addr_high 	= (REG_SUBR >> 8);
+ 80008e2:	4b11      	ldr	r3, [pc, #68]	@ (8000928 <w5500_set_subnet+0x4c>)
+ 80008e4:	2200      	movs	r2, #0
+ 80008e6:	705a      	strb	r2, [r3, #1]
+	spi.addr_low 	= (REG_SUBR >> 0);;
+ 80008e8:	4b0f      	ldr	r3, [pc, #60]	@ (8000928 <w5500_set_subnet+0x4c>)
+ 80008ea:	2205      	movs	r2, #5
+ 80008ec:	701a      	strb	r2, [r3, #0]
+	spi.bsb = BSB_COMMON;
+ 80008ee:	4b0e      	ldr	r3, [pc, #56]	@ (8000928 <w5500_set_subnet+0x4c>)
+ 80008f0:	2200      	movs	r2, #0
+ 80008f2:	709a      	strb	r2, [r3, #2]
+	for (uint8_t i = 0; i < 6; i++) spi.tx_data[i]  = network.subnet[i];
+ 80008f4:	2300      	movs	r3, #0
+ 80008f6:	71fb      	strb	r3, [r7, #7]
+ 80008f8:	e00b      	b.n	8000912 <w5500_set_subnet+0x36>
+ 80008fa:	79fa      	ldrb	r2, [r7, #7]
+ 80008fc:	79fb      	ldrb	r3, [r7, #7]
+ 80008fe:	490b      	ldr	r1, [pc, #44]	@ (800092c <w5500_set_subnet+0x50>)
+ 8000900:	440a      	add	r2, r1
+ 8000902:	7a11      	ldrb	r1, [r2, #8]
+ 8000904:	4a08      	ldr	r2, [pc, #32]	@ (8000928 <w5500_set_subnet+0x4c>)
+ 8000906:	4413      	add	r3, r2
+ 8000908:	460a      	mov	r2, r1
+ 800090a:	70da      	strb	r2, [r3, #3]
+ 800090c:	79fb      	ldrb	r3, [r7, #7]
+ 800090e:	3301      	adds	r3, #1
+ 8000910:	71fb      	strb	r3, [r7, #7]
+ 8000912:	79fb      	ldrb	r3, [r7, #7]
+ 8000914:	2b05      	cmp	r3, #5
+ 8000916:	d9f0      	bls.n	80008fa <w5500_set_subnet+0x1e>
+    w5500_write(4);
+ 8000918:	2004      	movs	r0, #4
+ 800091a:	f7ff fdd5 	bl	80004c8 <w5500_write>
+}
+ 800091e:	bf00      	nop
+ 8000920:	3708      	adds	r7, #8
+ 8000922:	46bd      	mov	sp, r7
+ 8000924:	bd80      	pop	{r7, pc}
+ 8000926:	bf00      	nop
+ 8000928:	20000030 	.word	0x20000030
+ 800092c:	200000fc 	.word	0x200000fc
+
+08000930 <w5500_net_init>:
+
+void w5500_net_init()
+{
+ 8000930:	b580      	push	{r7, lr}
+ 8000932:	af00      	add	r7, sp, #0
+
+    w5500_set_gateway();     // Gateway first
+ 8000934:	f7ff ffa8 	bl	8000888 <w5500_set_gateway>
+    w5500_set_subnet();    // Subnet second
+ 8000938:	f7ff ffd0 	bl	80008dc <w5500_set_subnet>
+    w5500_set_mac();        // MAC third
+ 800093c:	f7ff ff52 	bl	80007e4 <w5500_set_mac>
+    w5500_set_ip();          // IP last
+ 8000940:	f7ff ff7a 	bl	8000838 <w5500_set_ip>
+
+    // Retry time: 200ms (default 2000 × 100μs = 200ms)
+    w5500_write16(REG_RTR, BSB_COMMON, 2000);
+ 8000944:	f44f 62fa 	mov.w	r2, #2000	@ 0x7d0
+ 8000948:	2100      	movs	r1, #0
+ 800094a:	2019      	movs	r0, #25
+ 800094c:	f7ff fe5c 	bl	8000608 <w5500_write16>
+
+    // Retry count: 8 attempts before timeout
+    w5500_write8(REG_RCR, BSB_COMMON, 8);
+ 8000950:	2208      	movs	r2, #8
+ 8000952:	2100      	movs	r1, #0
+ 8000954:	201b      	movs	r0, #27
+ 8000956:	f7ff fe35 	bl	80005c4 <w5500_write8>
+}
+ 800095a:	bf00      	nop
+ 800095c:	bd80      	pop	{r7, pc}
+	...
+
+08000960 <w5500_socket_cmd>:
+//  then W5500 clears the register back to 0x00 to signal "done".
+//  You MUST wait for 0x00 before issuing the next command.
+// ════════════════════════════════════════════════════════════════════
+
+void w5500_socket_cmd(uint8_t sock, uint8_t cmd)
+{
+ 8000960:	b580      	push	{r7, lr}
+ 8000962:	b084      	sub	sp, #16
+ 8000964:	af00      	add	r7, sp, #0
+ 8000966:	4603      	mov	r3, r0
+ 8000968:	460a      	mov	r2, r1
+ 800096a:	71fb      	strb	r3, [r7, #7]
+ 800096c:	4613      	mov	r3, r2
+ 800096e:	71bb      	strb	r3, [r7, #6]
+    // Write the command
+    w5500_write8(Sn_CR, BSB_SOCK_REG(sock), cmd);
+ 8000970:	79fb      	ldrb	r3, [r7, #7]
+ 8000972:	009b      	lsls	r3, r3, #2
+ 8000974:	b2db      	uxtb	r3, r3
+ 8000976:	3301      	adds	r3, #1
+ 8000978:	b2db      	uxtb	r3, r3
+ 800097a:	79ba      	ldrb	r2, [r7, #6]
+ 800097c:	4619      	mov	r1, r3
+ 800097e:	2001      	movs	r0, #1
+ 8000980:	f7ff fe20 	bl	80005c4 <w5500_write8>
+
+    // Spin until W5500 clears Sn_CR to 0x00 (command accepted)
+    // This usually takes < 100μs. If it never clears, something is wrong.
+    uint32_t timeout = 100000;
+ 8000984:	4b0d      	ldr	r3, [pc, #52]	@ (80009bc <w5500_socket_cmd+0x5c>)
+ 8000986:	60fb      	str	r3, [r7, #12]
+    while (w5500_read8(Sn_CR, BSB_SOCK_REG(sock)) != 0x00) {
+ 8000988:	e005      	b.n	8000996 <w5500_socket_cmd+0x36>
+        if (--timeout == 0) break;   // Safety: don't hang forever
+ 800098a:	68fb      	ldr	r3, [r7, #12]
+ 800098c:	3b01      	subs	r3, #1
+ 800098e:	60fb      	str	r3, [r7, #12]
+ 8000990:	68fb      	ldr	r3, [r7, #12]
+ 8000992:	2b00      	cmp	r3, #0
+ 8000994:	d00c      	beq.n	80009b0 <w5500_socket_cmd+0x50>
+    while (w5500_read8(Sn_CR, BSB_SOCK_REG(sock)) != 0x00) {
+ 8000996:	79fb      	ldrb	r3, [r7, #7]
+ 8000998:	009b      	lsls	r3, r3, #2
+ 800099a:	b2db      	uxtb	r3, r3
+ 800099c:	3301      	adds	r3, #1
+ 800099e:	b2db      	uxtb	r3, r3
+ 80009a0:	4619      	mov	r1, r3
+ 80009a2:	2001      	movs	r0, #1
+ 80009a4:	f7ff fe5a 	bl	800065c <w5500_read8>
+ 80009a8:	4603      	mov	r3, r0
+ 80009aa:	2b00      	cmp	r3, #0
+ 80009ac:	d1ed      	bne.n	800098a <w5500_socket_cmd+0x2a>
+    }
+}
+ 80009ae:	e000      	b.n	80009b2 <w5500_socket_cmd+0x52>
+        if (--timeout == 0) break;   // Safety: don't hang forever
+ 80009b0:	bf00      	nop
+}
+ 80009b2:	bf00      	nop
+ 80009b4:	3710      	adds	r7, #16
+ 80009b6:	46bd      	mov	sp, r7
+ 80009b8:	bd80      	pop	{r7, pc}
+ 80009ba:	bf00      	nop
+ 80009bc:	000186a0 	.word	0x000186a0
+
+080009c0 <w5500_socket_status>:
+
+uint8_t w5500_socket_status(uint8_t sock)
+{
+ 80009c0:	b580      	push	{r7, lr}
+ 80009c2:	b082      	sub	sp, #8
+ 80009c4:	af00      	add	r7, sp, #0
+ 80009c6:	4603      	mov	r3, r0
+ 80009c8:	71fb      	strb	r3, [r7, #7]
+    return w5500_read8(Sn_SR, BSB_SOCK_REG(sock));
+ 80009ca:	79fb      	ldrb	r3, [r7, #7]
+ 80009cc:	009b      	lsls	r3, r3, #2
+ 80009ce:	b2db      	uxtb	r3, r3
+ 80009d0:	3301      	adds	r3, #1
+ 80009d2:	b2db      	uxtb	r3, r3
+ 80009d4:	4619      	mov	r1, r3
+ 80009d6:	2003      	movs	r0, #3
+ 80009d8:	f7ff fe40 	bl	800065c <w5500_read8>
+ 80009dc:	4603      	mov	r3, r0
+}
+ 80009de:	4618      	mov	r0, r3
+ 80009e0:	3708      	adds	r7, #8
+ 80009e2:	46bd      	mov	sp, r7
+ 80009e4:	bd80      	pop	{r7, pc}
+
+080009e6 <w5500_socket_clear_ir>:
+
+void w5500_socket_clear_ir(uint8_t sock)
+{
+ 80009e6:	b580      	push	{r7, lr}
+ 80009e8:	b082      	sub	sp, #8
+ 80009ea:	af00      	add	r7, sp, #0
+ 80009ec:	4603      	mov	r3, r0
+ 80009ee:	71fb      	strb	r3, [r7, #7]
+    // Writing 0xFF clears all interrupt bits (W1C — write 1 to clear)
+    w5500_write8(Sn_IR, BSB_SOCK_REG(sock), 0xFF);
+ 80009f0:	79fb      	ldrb	r3, [r7, #7]
+ 80009f2:	009b      	lsls	r3, r3, #2
+ 80009f4:	b2db      	uxtb	r3, r3
+ 80009f6:	3301      	adds	r3, #1
+ 80009f8:	b2db      	uxtb	r3, r3
+ 80009fa:	22ff      	movs	r2, #255	@ 0xff
+ 80009fc:	4619      	mov	r1, r3
+ 80009fe:	2002      	movs	r0, #2
+ 8000a00:	f7ff fde0 	bl	80005c4 <w5500_write8>
+}
+ 8000a04:	bf00      	nop
+ 8000a06:	3708      	adds	r7, #8
+ 8000a08:	46bd      	mov	sp, r7
+ 8000a0a:	bd80      	pop	{r7, pc}
+
+08000a0c <w5500_tcp_open>:
+//  w5500_tcp_send/recv → ESTABLISHED (you read/write data here)
+//  w5500_tcp_close()   → any     ──CLOSE──► SOCK_CLOSED
+// ════════════════════════════════════════════════════════════════════
+
+uint8_t w5500_tcp_open(uint8_t sock, uint16_t port)
+{
+ 8000a0c:	b580      	push	{r7, lr}
+ 8000a0e:	b084      	sub	sp, #16
+ 8000a10:	af00      	add	r7, sp, #0
+ 8000a12:	4603      	mov	r3, r0
+ 8000a14:	460a      	mov	r2, r1
+ 8000a16:	71fb      	strb	r3, [r7, #7]
+ 8000a18:	4613      	mov	r3, r2
+ 8000a1a:	80bb      	strh	r3, [r7, #4]
+    // ── 1. Force close if socket is not already closed ────────────────
+    if (w5500_socket_status(sock) != SOCK_CLOSED) {
+ 8000a1c:	79fb      	ldrb	r3, [r7, #7]
+ 8000a1e:	4618      	mov	r0, r3
+ 8000a20:	f7ff ffce 	bl	80009c0 <w5500_socket_status>
+ 8000a24:	4603      	mov	r3, r0
+ 8000a26:	2b00      	cmp	r3, #0
+ 8000a28:	d00e      	beq.n	8000a48 <w5500_tcp_open+0x3c>
+        w5500_socket_cmd(sock, Sn_CR_CLOSE);
+ 8000a2a:	79fb      	ldrb	r3, [r7, #7]
+ 8000a2c:	2110      	movs	r1, #16
+ 8000a2e:	4618      	mov	r0, r3
+ 8000a30:	f7ff ff96 	bl	8000960 <w5500_socket_cmd>
+        W5500_DELAY_MS(2);
+ 8000a34:	2300      	movs	r3, #0
+ 8000a36:	60bb      	str	r3, [r7, #8]
+ 8000a38:	e002      	b.n	8000a40 <w5500_tcp_open+0x34>
+ 8000a3a:	68bb      	ldr	r3, [r7, #8]
+ 8000a3c:	3301      	adds	r3, #1
+ 8000a3e:	60bb      	str	r3, [r7, #8]
+ 8000a40:	68bb      	ldr	r3, [r7, #8]
+ 8000a42:	f5b3 5f7a 	cmp.w	r3, #16000	@ 0x3e80
+ 8000a46:	d3f8      	bcc.n	8000a3a <w5500_tcp_open+0x2e>
+    }
+
+    // ── 2. Clear any pending interrupt flags ─────────────────────────
+    w5500_socket_clear_ir(sock);
+ 8000a48:	79fb      	ldrb	r3, [r7, #7]
+ 8000a4a:	4618      	mov	r0, r3
+ 8000a4c:	f7ff ffcb 	bl	80009e6 <w5500_socket_clear_ir>
+
+    // ── 3. Set socket mode = TCP + No Delayed ACK ─────────────────────
+    // Sn_MR_ND = No Delayed ACK: W5500 ACKs immediately instead of
+    // waiting 200ms. MUCH better for Modbus request/response timing.
+    w5500_write8(Sn_MR, BSB_SOCK_REG(sock), Sn_MR_TCP | Sn_MR_ND);
+ 8000a50:	79fb      	ldrb	r3, [r7, #7]
+ 8000a52:	009b      	lsls	r3, r3, #2
+ 8000a54:	b2db      	uxtb	r3, r3
+ 8000a56:	3301      	adds	r3, #1
+ 8000a58:	b2db      	uxtb	r3, r3
+ 8000a5a:	2221      	movs	r2, #33	@ 0x21
+ 8000a5c:	4619      	mov	r1, r3
+ 8000a5e:	2000      	movs	r0, #0
+ 8000a60:	f7ff fdb0 	bl	80005c4 <w5500_write8>
+
+    // ── 4. Set local TCP port ─────────────────────────────────────────
+    // Modbus TCP standard port = 502
+    w5500_write16(Sn_PORT, BSB_SOCK_REG(sock), port);
+ 8000a64:	79fb      	ldrb	r3, [r7, #7]
+ 8000a66:	009b      	lsls	r3, r3, #2
+ 8000a68:	b2db      	uxtb	r3, r3
+ 8000a6a:	3301      	adds	r3, #1
+ 8000a6c:	b2db      	uxtb	r3, r3
+ 8000a6e:	88ba      	ldrh	r2, [r7, #4]
+ 8000a70:	4619      	mov	r1, r3
+ 8000a72:	2004      	movs	r0, #4
+ 8000a74:	f7ff fdc8 	bl	8000608 <w5500_write16>
+
+    // ── 5. Set TX/RX buffer sizes = 2KB each ─────────────────────────
+    // Valid values: 1, 2, 4, 8, 16 (KB)
+    // All 8 sockets share 16KB TX + 16KB RX total, so 2KB×8 = 16KB fits exactly
+    w5500_write8(Sn_TXBUF_SIZE, BSB_SOCK_REG(sock), 2);   // 2KB TX
+ 8000a78:	79fb      	ldrb	r3, [r7, #7]
+ 8000a7a:	009b      	lsls	r3, r3, #2
+ 8000a7c:	b2db      	uxtb	r3, r3
+ 8000a7e:	3301      	adds	r3, #1
+ 8000a80:	b2db      	uxtb	r3, r3
+ 8000a82:	2202      	movs	r2, #2
+ 8000a84:	4619      	mov	r1, r3
+ 8000a86:	201f      	movs	r0, #31
+ 8000a88:	f7ff fd9c 	bl	80005c4 <w5500_write8>
+    w5500_write8(Sn_RXBUF_SIZE, BSB_SOCK_REG(sock), 2);   // 2KB RX
+ 8000a8c:	79fb      	ldrb	r3, [r7, #7]
+ 8000a8e:	009b      	lsls	r3, r3, #2
+ 8000a90:	b2db      	uxtb	r3, r3
+ 8000a92:	3301      	adds	r3, #1
+ 8000a94:	b2db      	uxtb	r3, r3
+ 8000a96:	2202      	movs	r2, #2
+ 8000a98:	4619      	mov	r1, r3
+ 8000a9a:	201e      	movs	r0, #30
+ 8000a9c:	f7ff fd92 	bl	80005c4 <w5500_write8>
+
+    // ── 6. Issue OPEN command ─────────────────────────────────────────
+    w5500_socket_cmd(sock, Sn_CR_OPEN);
+ 8000aa0:	79fb      	ldrb	r3, [r7, #7]
+ 8000aa2:	2101      	movs	r1, #1
+ 8000aa4:	4618      	mov	r0, r3
+ 8000aa6:	f7ff ff5b 	bl	8000960 <w5500_socket_cmd>
+
+    // ── 7. Wait for SOCK_INIT status ─────────────────────────────────
+    uint32_t timeout = 100000;
+ 8000aaa:	4b0b      	ldr	r3, [pc, #44]	@ (8000ad8 <w5500_tcp_open+0xcc>)
+ 8000aac:	60fb      	str	r3, [r7, #12]
+    while (w5500_socket_status(sock) != SOCK_INIT) {
+ 8000aae:	e007      	b.n	8000ac0 <w5500_tcp_open+0xb4>
+        if (--timeout == 0) return 0;   // 0 = failed
+ 8000ab0:	68fb      	ldr	r3, [r7, #12]
+ 8000ab2:	3b01      	subs	r3, #1
+ 8000ab4:	60fb      	str	r3, [r7, #12]
+ 8000ab6:	68fb      	ldr	r3, [r7, #12]
+ 8000ab8:	2b00      	cmp	r3, #0
+ 8000aba:	d101      	bne.n	8000ac0 <w5500_tcp_open+0xb4>
+ 8000abc:	2300      	movs	r3, #0
+ 8000abe:	e007      	b.n	8000ad0 <w5500_tcp_open+0xc4>
+    while (w5500_socket_status(sock) != SOCK_INIT) {
+ 8000ac0:	79fb      	ldrb	r3, [r7, #7]
+ 8000ac2:	4618      	mov	r0, r3
+ 8000ac4:	f7ff ff7c 	bl	80009c0 <w5500_socket_status>
+ 8000ac8:	4603      	mov	r3, r0
+ 8000aca:	2b13      	cmp	r3, #19
+ 8000acc:	d1f0      	bne.n	8000ab0 <w5500_tcp_open+0xa4>
+    }
+
+    return 1;   // 1 = success, socket is OPEN and ready to LISTEN
+ 8000ace:	2301      	movs	r3, #1
+}
+ 8000ad0:	4618      	mov	r0, r3
+ 8000ad2:	3710      	adds	r7, #16
+ 8000ad4:	46bd      	mov	sp, r7
+ 8000ad6:	bd80      	pop	{r7, pc}
+ 8000ad8:	000186a0 	.word	0x000186a0
+
+08000adc <w5500_tcp_listen>:
+
+uint8_t w5500_tcp_listen(uint8_t sock)
+{
+ 8000adc:	b580      	push	{r7, lr}
+ 8000ade:	b084      	sub	sp, #16
+ 8000ae0:	af00      	add	r7, sp, #0
+ 8000ae2:	4603      	mov	r3, r0
+ 8000ae4:	71fb      	strb	r3, [r7, #7]
+    // Socket must be in SOCK_INIT state before LISTEN will work
+    if (w5500_socket_status(sock) != SOCK_INIT) return 0;
+ 8000ae6:	79fb      	ldrb	r3, [r7, #7]
+ 8000ae8:	4618      	mov	r0, r3
+ 8000aea:	f7ff ff69 	bl	80009c0 <w5500_socket_status>
+ 8000aee:	4603      	mov	r3, r0
+ 8000af0:	2b13      	cmp	r3, #19
+ 8000af2:	d001      	beq.n	8000af8 <w5500_tcp_listen+0x1c>
+ 8000af4:	2300      	movs	r3, #0
+ 8000af6:	e017      	b.n	8000b28 <w5500_tcp_listen+0x4c>
+
+    w5500_socket_cmd(sock, Sn_CR_LISTEN);
+ 8000af8:	79fb      	ldrb	r3, [r7, #7]
+ 8000afa:	2102      	movs	r1, #2
+ 8000afc:	4618      	mov	r0, r3
+ 8000afe:	f7ff ff2f 	bl	8000960 <w5500_socket_cmd>
+
+    uint32_t timeout = 100000;
+ 8000b02:	4b0b      	ldr	r3, [pc, #44]	@ (8000b30 <w5500_tcp_listen+0x54>)
+ 8000b04:	60fb      	str	r3, [r7, #12]
+    while (w5500_socket_status(sock) != SOCK_LISTEN) {
+ 8000b06:	e007      	b.n	8000b18 <w5500_tcp_listen+0x3c>
+        if (--timeout == 0) return 0;
+ 8000b08:	68fb      	ldr	r3, [r7, #12]
+ 8000b0a:	3b01      	subs	r3, #1
+ 8000b0c:	60fb      	str	r3, [r7, #12]
+ 8000b0e:	68fb      	ldr	r3, [r7, #12]
+ 8000b10:	2b00      	cmp	r3, #0
+ 8000b12:	d101      	bne.n	8000b18 <w5500_tcp_listen+0x3c>
+ 8000b14:	2300      	movs	r3, #0
+ 8000b16:	e007      	b.n	8000b28 <w5500_tcp_listen+0x4c>
+    while (w5500_socket_status(sock) != SOCK_LISTEN) {
+ 8000b18:	79fb      	ldrb	r3, [r7, #7]
+ 8000b1a:	4618      	mov	r0, r3
+ 8000b1c:	f7ff ff50 	bl	80009c0 <w5500_socket_status>
+ 8000b20:	4603      	mov	r3, r0
+ 8000b22:	2b14      	cmp	r3, #20
+ 8000b24:	d1f0      	bne.n	8000b08 <w5500_tcp_listen+0x2c>
+    }
+
+    return 1;   // Now waiting for a client to connect on our port
+ 8000b26:	2301      	movs	r3, #1
+}
+ 8000b28:	4618      	mov	r0, r3
+ 8000b2a:	3710      	adds	r7, #16
+ 8000b2c:	46bd      	mov	sp, r7
+ 8000b2e:	bd80      	pop	{r7, pc}
+ 8000b30:	000186a0 	.word	0x000186a0
+
+08000b34 <w5500_tcp_close>:
+    // Call this in your main loop to check if a client has connected
+    return (w5500_socket_status(sock) == SOCK_ESTABLISHED) ? 1 : 0;
+}
+
+void w5500_tcp_close(uint8_t sock)
+{
+ 8000b34:	b580      	push	{r7, lr}
+ 8000b36:	b084      	sub	sp, #16
+ 8000b38:	af00      	add	r7, sp, #0
+ 8000b3a:	4603      	mov	r3, r0
+ 8000b3c:	71fb      	strb	r3, [r7, #7]
+    uint8_t status = w5500_socket_status(sock);
+ 8000b3e:	79fb      	ldrb	r3, [r7, #7]
+ 8000b40:	4618      	mov	r0, r3
+ 8000b42:	f7ff ff3d 	bl	80009c0 <w5500_socket_status>
+ 8000b46:	4603      	mov	r3, r0
+ 8000b48:	72fb      	strb	r3, [r7, #11]
+
+    if (status == SOCK_ESTABLISHED || status == SOCK_CLOSE_WAIT) {
+ 8000b4a:	7afb      	ldrb	r3, [r7, #11]
+ 8000b4c:	2b17      	cmp	r3, #23
+ 8000b4e:	d002      	beq.n	8000b56 <w5500_tcp_close+0x22>
+ 8000b50:	7afb      	ldrb	r3, [r7, #11]
+ 8000b52:	2b1c      	cmp	r3, #28
+ 8000b54:	d116      	bne.n	8000b84 <w5500_tcp_close+0x50>
+        // Try graceful disconnect first (sends TCP FIN)
+        w5500_socket_cmd(sock, Sn_CR_DISCON);
+ 8000b56:	79fb      	ldrb	r3, [r7, #7]
+ 8000b58:	2108      	movs	r1, #8
+ 8000b5a:	4618      	mov	r0, r3
+ 8000b5c:	f7ff ff00 	bl	8000960 <w5500_socket_cmd>
+
+        // Wait up to 2 seconds for clean close
+        uint32_t timeout = 200000;
+ 8000b60:	4b0f      	ldr	r3, [pc, #60]	@ (8000ba0 <w5500_tcp_close+0x6c>)
+ 8000b62:	60fb      	str	r3, [r7, #12]
+        while (w5500_socket_status(sock) != SOCK_CLOSED) {
+ 8000b64:	e005      	b.n	8000b72 <w5500_tcp_close+0x3e>
+            if (--timeout == 0) break;
+ 8000b66:	68fb      	ldr	r3, [r7, #12]
+ 8000b68:	3b01      	subs	r3, #1
+ 8000b6a:	60fb      	str	r3, [r7, #12]
+ 8000b6c:	68fb      	ldr	r3, [r7, #12]
+ 8000b6e:	2b00      	cmp	r3, #0
+ 8000b70:	d007      	beq.n	8000b82 <w5500_tcp_close+0x4e>
+        while (w5500_socket_status(sock) != SOCK_CLOSED) {
+ 8000b72:	79fb      	ldrb	r3, [r7, #7]
+ 8000b74:	4618      	mov	r0, r3
+ 8000b76:	f7ff ff23 	bl	80009c0 <w5500_socket_status>
+ 8000b7a:	4603      	mov	r3, r0
+ 8000b7c:	2b00      	cmp	r3, #0
+ 8000b7e:	d1f2      	bne.n	8000b66 <w5500_tcp_close+0x32>
+ 8000b80:	e000      	b.n	8000b84 <w5500_tcp_close+0x50>
+            if (--timeout == 0) break;
+ 8000b82:	bf00      	nop
+        }
+    }
+
+    // Force close regardless (safe to call on already-closed socket)
+    w5500_socket_cmd(sock, Sn_CR_CLOSE);
+ 8000b84:	79fb      	ldrb	r3, [r7, #7]
+ 8000b86:	2110      	movs	r1, #16
+ 8000b88:	4618      	mov	r0, r3
+ 8000b8a:	f7ff fee9 	bl	8000960 <w5500_socket_cmd>
+
+    // Clear interrupt flags
+    w5500_socket_clear_ir(sock);
+ 8000b8e:	79fb      	ldrb	r3, [r7, #7]
+ 8000b90:	4618      	mov	r0, r3
+ 8000b92:	f7ff ff28 	bl	80009e6 <w5500_socket_clear_ir>
+}
+ 8000b96:	bf00      	nop
+ 8000b98:	3710      	adds	r7, #16
+ 8000b9a:	46bd      	mov	sp, r7
+ 8000b9c:	bd80      	pop	{r7, pc}
+ 8000b9e:	bf00      	nop
+ 8000ba0:	00030d40 	.word	0x00030d40
+
+08000ba4 <w5500_tcp_available>:
+//    Sn_RX_RSR = bytes available = RX_WR - RX_RD (chip calculates)
+//
+// ════════════════════════════════════════════════════════════════════
+
+uint16_t w5500_tcp_available(uint8_t sock)
+{
+ 8000ba4:	b580      	push	{r7, lr}
+ 8000ba6:	b082      	sub	sp, #8
+ 8000ba8:	af00      	add	r7, sp, #0
+ 8000baa:	4603      	mov	r3, r0
+ 8000bac:	71fb      	strb	r3, [r7, #7]
+    // Read how many bytes have arrived and are waiting in RX buffer
+    return w5500_read16(Sn_RX_RSR, BSB_SOCK_REG(sock));
+ 8000bae:	79fb      	ldrb	r3, [r7, #7]
+ 8000bb0:	009b      	lsls	r3, r3, #2
+ 8000bb2:	b2db      	uxtb	r3, r3
+ 8000bb4:	3301      	adds	r3, #1
+ 8000bb6:	b2db      	uxtb	r3, r3
+ 8000bb8:	4619      	mov	r1, r3
+ 8000bba:	2026      	movs	r0, #38	@ 0x26
+ 8000bbc:	f7ff fd70 	bl	80006a0 <w5500_read16>
+ 8000bc0:	4603      	mov	r3, r0
+}
+ 8000bc2:	4618      	mov	r0, r3
+ 8000bc4:	3708      	adds	r7, #8
+ 8000bc6:	46bd      	mov	sp, r7
+ 8000bc8:	bd80      	pop	{r7, pc}
+	...
+
+08000bcc <w5500_read_tcp_ovrflw>:
+void w5500_read_tcp_ovrflw (uint16_t addr, uint8_t bsb,uint16_t len_1st_chnk,uint16_t len_2nd_chnk)
+{
+ 8000bcc:	b590      	push	{r4, r7, lr}
+ 8000bce:	b085      	sub	sp, #20
+ 8000bd0:	af00      	add	r7, sp, #0
+ 8000bd2:	4604      	mov	r4, r0
+ 8000bd4:	4608      	mov	r0, r1
+ 8000bd6:	4611      	mov	r1, r2
+ 8000bd8:	461a      	mov	r2, r3
+ 8000bda:	4623      	mov	r3, r4
+ 8000bdc:	80fb      	strh	r3, [r7, #6]
+ 8000bde:	4603      	mov	r3, r0
+ 8000be0:	717b      	strb	r3, [r7, #5]
+ 8000be2:	460b      	mov	r3, r1
+ 8000be4:	807b      	strh	r3, [r7, #2]
+ 8000be6:	4613      	mov	r3, r2
+ 8000be8:	803b      	strh	r3, [r7, #0]
+	int j = 0;
+ 8000bea:	2300      	movs	r3, #0
+ 8000bec:	60fb      	str	r3, [r7, #12]
+    W5500_CS_LOW();
+ 8000bee:	4b35      	ldr	r3, [pc, #212]	@ (8000cc4 <w5500_read_tcp_ovrflw+0xf8>)
+ 8000bf0:	695b      	ldr	r3, [r3, #20]
+ 8000bf2:	4a34      	ldr	r2, [pc, #208]	@ (8000cc4 <w5500_read_tcp_ovrflw+0xf8>)
+ 8000bf4:	f023 0340 	bic.w	r3, r3, #64	@ 0x40
+ 8000bf8:	6153      	str	r3, [r2, #20]
+
+    SPI1_TxRx((addr >> 8 ) & 0xFF);              // Address high (discard RX)
+ 8000bfa:	88fb      	ldrh	r3, [r7, #6]
+ 8000bfc:	0a1b      	lsrs	r3, r3, #8
+ 8000bfe:	b29b      	uxth	r3, r3
+ 8000c00:	b2db      	uxtb	r3, r3
+ 8000c02:	4618      	mov	r0, r3
+ 8000c04:	f7ff fbfe 	bl	8000404 <SPI1_TxRx>
+    SPI1_TxRx((addr >> 0 ) & 0xFF);             // Address low  (discard RX)
+ 8000c08:	88fb      	ldrh	r3, [r7, #6]
+ 8000c0a:	b2db      	uxtb	r3, r3
+ 8000c0c:	4618      	mov	r0, r3
+ 8000c0e:	f7ff fbf9 	bl	8000404 <SPI1_TxRx>
+    SPI1_TxRx(W5500_CTRL_READ(bsb));           // Control byte (discard RX)
+ 8000c12:	797b      	ldrb	r3, [r7, #5]
+ 8000c14:	00db      	lsls	r3, r3, #3
+ 8000c16:	b2db      	uxtb	r3, r3
+ 8000c18:	4618      	mov	r0, r3
+ 8000c1a:	f7ff fbf3 	bl	8000404 <SPI1_TxRx>
+
+    for (uint16_t i = 0; i < len_1st_chnk; i++) {
+ 8000c1e:	2300      	movs	r3, #0
+ 8000c20:	817b      	strh	r3, [r7, #10]
+ 8000c22:	e010      	b.n	8000c46 <w5500_read_tcp_ovrflw+0x7a>
+        spi.rx_data[j] = SPI1_TxRx(0x00);			// Send dummy 0x00, COLLECT the response
+ 8000c24:	2000      	movs	r0, #0
+ 8000c26:	f7ff fbed 	bl	8000404 <SPI1_TxRx>
+ 8000c2a:	4603      	mov	r3, r0
+ 8000c2c:	4619      	mov	r1, r3
+ 8000c2e:	4a26      	ldr	r2, [pc, #152]	@ (8000cc8 <w5500_read_tcp_ovrflw+0xfc>)
+ 8000c30:	68fb      	ldr	r3, [r7, #12]
+ 8000c32:	4413      	add	r3, r2
+ 8000c34:	3367      	adds	r3, #103	@ 0x67
+ 8000c36:	460a      	mov	r2, r1
+ 8000c38:	701a      	strb	r2, [r3, #0]
+        j++;
+ 8000c3a:	68fb      	ldr	r3, [r7, #12]
+ 8000c3c:	3301      	adds	r3, #1
+ 8000c3e:	60fb      	str	r3, [r7, #12]
+    for (uint16_t i = 0; i < len_1st_chnk; i++) {
+ 8000c40:	897b      	ldrh	r3, [r7, #10]
+ 8000c42:	3301      	adds	r3, #1
+ 8000c44:	817b      	strh	r3, [r7, #10]
+ 8000c46:	897a      	ldrh	r2, [r7, #10]
+ 8000c48:	887b      	ldrh	r3, [r7, #2]
+ 8000c4a:	429a      	cmp	r2, r3
+ 8000c4c:	d3ea      	bcc.n	8000c24 <w5500_read_tcp_ovrflw+0x58>
+    }
+
+    W5500_CS_HIGH();
+ 8000c4e:	4b1d      	ldr	r3, [pc, #116]	@ (8000cc4 <w5500_read_tcp_ovrflw+0xf8>)
+ 8000c50:	695b      	ldr	r3, [r3, #20]
+ 8000c52:	4a1c      	ldr	r2, [pc, #112]	@ (8000cc4 <w5500_read_tcp_ovrflw+0xf8>)
+ 8000c54:	f043 0340 	orr.w	r3, r3, #64	@ 0x40
+ 8000c58:	6153      	str	r3, [r2, #20]
+
+    W5500_CS_LOW();
+ 8000c5a:	4b1a      	ldr	r3, [pc, #104]	@ (8000cc4 <w5500_read_tcp_ovrflw+0xf8>)
+ 8000c5c:	695b      	ldr	r3, [r3, #20]
+ 8000c5e:	4a19      	ldr	r2, [pc, #100]	@ (8000cc4 <w5500_read_tcp_ovrflw+0xf8>)
+ 8000c60:	f023 0340 	bic.w	r3, r3, #64	@ 0x40
+ 8000c64:	6153      	str	r3, [r2, #20]
+
+    SPI1_TxRx(0);              					  // Address high (discard RX)
+ 8000c66:	2000      	movs	r0, #0
+ 8000c68:	f7ff fbcc 	bl	8000404 <SPI1_TxRx>
+    SPI1_TxRx(0);              					 // Address low  (discard RX)
+ 8000c6c:	2000      	movs	r0, #0
+ 8000c6e:	f7ff fbc9 	bl	8000404 <SPI1_TxRx>
+    SPI1_TxRx(W5500_CTRL_READ(bsb));            // Control byte (discard RX)
+ 8000c72:	797b      	ldrb	r3, [r7, #5]
+ 8000c74:	00db      	lsls	r3, r3, #3
+ 8000c76:	b2db      	uxtb	r3, r3
+ 8000c78:	4618      	mov	r0, r3
+ 8000c7a:	f7ff fbc3 	bl	8000404 <SPI1_TxRx>
+
+    for (uint16_t i = 0; i < len_2nd_chnk; i++) {
+ 8000c7e:	2300      	movs	r3, #0
+ 8000c80:	813b      	strh	r3, [r7, #8]
+ 8000c82:	e010      	b.n	8000ca6 <w5500_read_tcp_ovrflw+0xda>
+        spi.rx_data[j] = SPI1_TxRx(0x00);
+ 8000c84:	2000      	movs	r0, #0
+ 8000c86:	f7ff fbbd 	bl	8000404 <SPI1_TxRx>
+ 8000c8a:	4603      	mov	r3, r0
+ 8000c8c:	4619      	mov	r1, r3
+ 8000c8e:	4a0e      	ldr	r2, [pc, #56]	@ (8000cc8 <w5500_read_tcp_ovrflw+0xfc>)
+ 8000c90:	68fb      	ldr	r3, [r7, #12]
+ 8000c92:	4413      	add	r3, r2
+ 8000c94:	3367      	adds	r3, #103	@ 0x67
+ 8000c96:	460a      	mov	r2, r1
+ 8000c98:	701a      	strb	r2, [r3, #0]
+        j++;					// Send dummy 0x00, COLLECT the response
+ 8000c9a:	68fb      	ldr	r3, [r7, #12]
+ 8000c9c:	3301      	adds	r3, #1
+ 8000c9e:	60fb      	str	r3, [r7, #12]
+    for (uint16_t i = 0; i < len_2nd_chnk; i++) {
+ 8000ca0:	893b      	ldrh	r3, [r7, #8]
+ 8000ca2:	3301      	adds	r3, #1
+ 8000ca4:	813b      	strh	r3, [r7, #8]
+ 8000ca6:	893a      	ldrh	r2, [r7, #8]
+ 8000ca8:	883b      	ldrh	r3, [r7, #0]
+ 8000caa:	429a      	cmp	r2, r3
+ 8000cac:	d3ea      	bcc.n	8000c84 <w5500_read_tcp_ovrflw+0xb8>
+    }
+
+    W5500_CS_HIGH();
+ 8000cae:	4b05      	ldr	r3, [pc, #20]	@ (8000cc4 <w5500_read_tcp_ovrflw+0xf8>)
+ 8000cb0:	695b      	ldr	r3, [r3, #20]
+ 8000cb2:	4a04      	ldr	r2, [pc, #16]	@ (8000cc4 <w5500_read_tcp_ovrflw+0xf8>)
+ 8000cb4:	f043 0340 	orr.w	r3, r3, #64	@ 0x40
+ 8000cb8:	6153      	str	r3, [r2, #20]
+
+}
+ 8000cba:	bf00      	nop
+ 8000cbc:	3714      	adds	r7, #20
+ 8000cbe:	46bd      	mov	sp, r7
+ 8000cc0:	bd90      	pop	{r4, r7, pc}
+ 8000cc2:	bf00      	nop
+ 8000cc4:	40020400 	.word	0x40020400
+ 8000cc8:	20000030 	.word	0x20000030
+
+08000ccc <w5500_read_tcp>:
+
+void w5500_read_tcp (uint16_t addr, uint8_t bsb,uint16_t len)
+{
+ 8000ccc:	b590      	push	{r4, r7, lr}
+ 8000cce:	b085      	sub	sp, #20
+ 8000cd0:	af00      	add	r7, sp, #0
+ 8000cd2:	4603      	mov	r3, r0
+ 8000cd4:	80fb      	strh	r3, [r7, #6]
+ 8000cd6:	460b      	mov	r3, r1
+ 8000cd8:	717b      	strb	r3, [r7, #5]
+ 8000cda:	4613      	mov	r3, r2
+ 8000cdc:	807b      	strh	r3, [r7, #2]
+
+    W5500_CS_LOW();
+ 8000cde:	4b1b      	ldr	r3, [pc, #108]	@ (8000d4c <w5500_read_tcp+0x80>)
+ 8000ce0:	695b      	ldr	r3, [r3, #20]
+ 8000ce2:	4a1a      	ldr	r2, [pc, #104]	@ (8000d4c <w5500_read_tcp+0x80>)
+ 8000ce4:	f023 0340 	bic.w	r3, r3, #64	@ 0x40
+ 8000ce8:	6153      	str	r3, [r2, #20]
+
+    SPI1_TxRx((addr >> 8 ) & 0xFF);              // Address high (discard RX)
+ 8000cea:	88fb      	ldrh	r3, [r7, #6]
+ 8000cec:	0a1b      	lsrs	r3, r3, #8
+ 8000cee:	b29b      	uxth	r3, r3
+ 8000cf0:	b2db      	uxtb	r3, r3
+ 8000cf2:	4618      	mov	r0, r3
+ 8000cf4:	f7ff fb86 	bl	8000404 <SPI1_TxRx>
+    SPI1_TxRx((addr >> 0 ) & 0xFF);             // Address low  (discard RX)
+ 8000cf8:	88fb      	ldrh	r3, [r7, #6]
+ 8000cfa:	b2db      	uxtb	r3, r3
+ 8000cfc:	4618      	mov	r0, r3
+ 8000cfe:	f7ff fb81 	bl	8000404 <SPI1_TxRx>
+    SPI1_TxRx(W5500_CTRL_READ(bsb));           // Control byte (discard RX)
+ 8000d02:	797b      	ldrb	r3, [r7, #5]
+ 8000d04:	00db      	lsls	r3, r3, #3
+ 8000d06:	b2db      	uxtb	r3, r3
+ 8000d08:	4618      	mov	r0, r3
+ 8000d0a:	f7ff fb7b 	bl	8000404 <SPI1_TxRx>
+
+    for (uint16_t i = 0; i < len; i++) {
+ 8000d0e:	2300      	movs	r3, #0
+ 8000d10:	81fb      	strh	r3, [r7, #14]
+ 8000d12:	e00c      	b.n	8000d2e <w5500_read_tcp+0x62>
+        spi.rx_data[i] = SPI1_TxRx(0x00);			// Send dummy 0x00, COLLECT the response
+ 8000d14:	89fc      	ldrh	r4, [r7, #14]
+ 8000d16:	2000      	movs	r0, #0
+ 8000d18:	f7ff fb74 	bl	8000404 <SPI1_TxRx>
+ 8000d1c:	4603      	mov	r3, r0
+ 8000d1e:	461a      	mov	r2, r3
+ 8000d20:	4b0b      	ldr	r3, [pc, #44]	@ (8000d50 <w5500_read_tcp+0x84>)
+ 8000d22:	4423      	add	r3, r4
+ 8000d24:	f883 2067 	strb.w	r2, [r3, #103]	@ 0x67
+    for (uint16_t i = 0; i < len; i++) {
+ 8000d28:	89fb      	ldrh	r3, [r7, #14]
+ 8000d2a:	3301      	adds	r3, #1
+ 8000d2c:	81fb      	strh	r3, [r7, #14]
+ 8000d2e:	89fa      	ldrh	r2, [r7, #14]
+ 8000d30:	887b      	ldrh	r3, [r7, #2]
+ 8000d32:	429a      	cmp	r2, r3
+ 8000d34:	d3ee      	bcc.n	8000d14 <w5500_read_tcp+0x48>
+
+    }
+    W5500_CS_HIGH();
+ 8000d36:	4b05      	ldr	r3, [pc, #20]	@ (8000d4c <w5500_read_tcp+0x80>)
+ 8000d38:	695b      	ldr	r3, [r3, #20]
+ 8000d3a:	4a04      	ldr	r2, [pc, #16]	@ (8000d4c <w5500_read_tcp+0x80>)
+ 8000d3c:	f043 0340 	orr.w	r3, r3, #64	@ 0x40
+ 8000d40:	6153      	str	r3, [r2, #20]
+}
+ 8000d42:	bf00      	nop
+ 8000d44:	3714      	adds	r7, #20
+ 8000d46:	46bd      	mov	sp, r7
+ 8000d48:	bd90      	pop	{r4, r7, pc}
+ 8000d4a:	bf00      	nop
+ 8000d4c:	40020400 	.word	0x40020400
+ 8000d50:	20000030 	.word	0x20000030
+
+08000d54 <w5500_tcp_recv>:
+uint16_t w5500_tcp_recv(uint8_t sock, uint16_t max_len)
+{
+ 8000d54:	b580      	push	{r7, lr}
+ 8000d56:	b086      	sub	sp, #24
+ 8000d58:	af00      	add	r7, sp, #0
+ 8000d5a:	4603      	mov	r3, r0
+ 8000d5c:	460a      	mov	r2, r1
+ 8000d5e:	71fb      	strb	r3, [r7, #7]
+ 8000d60:	4613      	mov	r3, r2
+ 8000d62:	80bb      	strh	r3, [r7, #4]
+    // ── Step 1: How many bytes are waiting? ──────────────────────────
+    uint16_t rx_size = w5500_read16(Sn_RX_RSR, BSB_SOCK_REG(sock));
+ 8000d64:	79fb      	ldrb	r3, [r7, #7]
+ 8000d66:	009b      	lsls	r3, r3, #2
+ 8000d68:	b2db      	uxtb	r3, r3
+ 8000d6a:	3301      	adds	r3, #1
+ 8000d6c:	b2db      	uxtb	r3, r3
+ 8000d6e:	4619      	mov	r1, r3
+ 8000d70:	2026      	movs	r0, #38	@ 0x26
+ 8000d72:	f7ff fc95 	bl	80006a0 <w5500_read16>
+ 8000d76:	4603      	mov	r3, r0
+ 8000d78:	82fb      	strh	r3, [r7, #22]
+    if (rx_size == 0) return 0;
+ 8000d7a:	8afb      	ldrh	r3, [r7, #22]
+ 8000d7c:	2b00      	cmp	r3, #0
+ 8000d7e:	d101      	bne.n	8000d84 <w5500_tcp_recv+0x30>
+ 8000d80:	2300      	movs	r3, #0
+ 8000d82:	e04b      	b.n	8000e1c <w5500_tcp_recv+0xc8>
+
+    // Clamp to what the caller's buffer can hold
+    uint16_t len = (rx_size > max_len) ? max_len : rx_size;
+ 8000d84:	8afa      	ldrh	r2, [r7, #22]
+ 8000d86:	88bb      	ldrh	r3, [r7, #4]
+ 8000d88:	4293      	cmp	r3, r2
+ 8000d8a:	bf28      	it	cs
+ 8000d8c:	4613      	movcs	r3, r2
+ 8000d8e:	82bb      	strh	r3, [r7, #20]
+
+    // ── Step 2: Read the RX read pointer ─────────────────────────────
+    // This tells us WHERE in the circular buffer to read from
+    uint16_t rx_rd = w5500_read16(Sn_RX_RD, BSB_SOCK_REG(sock));
+ 8000d90:	79fb      	ldrb	r3, [r7, #7]
+ 8000d92:	009b      	lsls	r3, r3, #2
+ 8000d94:	b2db      	uxtb	r3, r3
+ 8000d96:	3301      	adds	r3, #1
+ 8000d98:	b2db      	uxtb	r3, r3
+ 8000d9a:	4619      	mov	r1, r3
+ 8000d9c:	2028      	movs	r0, #40	@ 0x28
+ 8000d9e:	f7ff fc7f 	bl	80006a0 <w5500_read16>
+ 8000da2:	4603      	mov	r3, r0
+ 8000da4:	827b      	strh	r3, [r7, #18]
+
+    // ── Step 3: Calculate physical address inside RX buffer ──────────
+    // The pointer is a free-running 16-bit counter.
+    // Mask with (BUF_SIZE-1) to get the actual byte offset in 2KB window.
+    uint16_t offset = rx_rd & W5500_RX_BUF_MASK;   // e.g. 0x07FF mask for 2KB
+ 8000da6:	8a7b      	ldrh	r3, [r7, #18]
+ 8000da8:	f3c3 030a 	ubfx	r3, r3, #0, #11
+ 8000dac:	823b      	strh	r3, [r7, #16]
+
+    // ── Step 4: Read data from RX buffer (handle circular wrap) ──────
+    if (offset + len > W5500_RX_BUF_SIZE) {
+ 8000dae:	8a3a      	ldrh	r2, [r7, #16]
+ 8000db0:	8abb      	ldrh	r3, [r7, #20]
+ 8000db2:	4413      	add	r3, r2
+ 8000db4:	f5b3 6f00 	cmp.w	r3, #2048	@ 0x800
+ 8000db8:	dd12      	ble.n	8000de0 <w5500_tcp_recv+0x8c>
+        // Data WRAPS around the end of the buffer — two reads needed
+        //
+        //  Buffer: [........AAABBB]  ← A is at end, B is at start
+        //  We need to read A from offset→end, then B from 0→remaining
+        //
+        uint16_t first_chunk  = W5500_RX_BUF_SIZE - offset;   // bytes from offset to end
+ 8000dba:	8a3b      	ldrh	r3, [r7, #16]
+ 8000dbc:	f5c3 6300 	rsb	r3, r3, #2048	@ 0x800
+ 8000dc0:	81fb      	strh	r3, [r7, #14]
+        uint16_t second_chunk = len - first_chunk;             // bytes from start of buffer
+ 8000dc2:	8aba      	ldrh	r2, [r7, #20]
+ 8000dc4:	89fb      	ldrh	r3, [r7, #14]
+ 8000dc6:	1ad3      	subs	r3, r2, r3
+ 8000dc8:	81bb      	strh	r3, [r7, #12]
+
+        //w5500_read(offset, BSB_SOCK_RX(sock), buf,               first_chunk);
+        // modified this part to make it work without pointers
+
+        w5500_read_tcp_ovrflw(offset,BSB_SOCK_RX(sock), first_chunk, second_chunk);
+ 8000dca:	79fb      	ldrb	r3, [r7, #7]
+ 8000dcc:	009b      	lsls	r3, r3, #2
+ 8000dce:	b2db      	uxtb	r3, r3
+ 8000dd0:	3303      	adds	r3, #3
+ 8000dd2:	b2d9      	uxtb	r1, r3
+ 8000dd4:	89bb      	ldrh	r3, [r7, #12]
+ 8000dd6:	89fa      	ldrh	r2, [r7, #14]
+ 8000dd8:	8a38      	ldrh	r0, [r7, #16]
+ 8000dda:	f7ff fef7 	bl	8000bcc <w5500_read_tcp_ovrflw>
+ 8000dde:	e009      	b.n	8000df4 <w5500_tcp_recv+0xa0>
+
+        //w5500_read(0,      BSB_SOCK_RX(sock), buf + first_chunk, second_chunk);
+
+    } else {
+        // No wrap — single contiguous read
+        w5500_read_tcp(offset, BSB_SOCK_RX(sock), len);
+ 8000de0:	79fb      	ldrb	r3, [r7, #7]
+ 8000de2:	009b      	lsls	r3, r3, #2
+ 8000de4:	b2db      	uxtb	r3, r3
+ 8000de6:	3303      	adds	r3, #3
+ 8000de8:	b2d9      	uxtb	r1, r3
+ 8000dea:	8aba      	ldrh	r2, [r7, #20]
+ 8000dec:	8a3b      	ldrh	r3, [r7, #16]
+ 8000dee:	4618      	mov	r0, r3
+ 8000df0:	f7ff ff6c 	bl	8000ccc <w5500_read_tcp>
+    }
+
+    // ── Step 5: Advance the RX read pointer ──────────────────────────
+    // We consumed 'len' bytes. Tell W5500 by advancing the pointer.
+    // W5500 uses this to know that buffer space is now free again.
+    rx_rd += len;
+ 8000df4:	8a7a      	ldrh	r2, [r7, #18]
+ 8000df6:	8abb      	ldrh	r3, [r7, #20]
+ 8000df8:	4413      	add	r3, r2
+ 8000dfa:	827b      	strh	r3, [r7, #18]
+    w5500_write16(Sn_RX_RD, BSB_SOCK_REG(sock), rx_rd);
+ 8000dfc:	79fb      	ldrb	r3, [r7, #7]
+ 8000dfe:	009b      	lsls	r3, r3, #2
+ 8000e00:	b2db      	uxtb	r3, r3
+ 8000e02:	3301      	adds	r3, #1
+ 8000e04:	b2db      	uxtb	r3, r3
+ 8000e06:	8a7a      	ldrh	r2, [r7, #18]
+ 8000e08:	4619      	mov	r1, r3
+ 8000e0a:	2028      	movs	r0, #40	@ 0x28
+ 8000e0c:	f7ff fbfc 	bl	8000608 <w5500_write16>
+
+    // ── Step 6: Issue RECV command ────────────────────────────────────
+    // THIS IS THE STEP MOST PEOPLE FORGET.
+    // Without RECV, W5500 does NOT update its internal state.
+    // The pointer write above is not enough — you must send the command.
+    w5500_socket_cmd(sock, Sn_CR_RECV);
+ 8000e10:	79fb      	ldrb	r3, [r7, #7]
+ 8000e12:	2140      	movs	r1, #64	@ 0x40
+ 8000e14:	4618      	mov	r0, r3
+ 8000e16:	f7ff fda3 	bl	8000960 <w5500_socket_cmd>
+
+    return len;
+ 8000e1a:	8abb      	ldrh	r3, [r7, #20]
+}
+ 8000e1c:	4618      	mov	r0, r3
+ 8000e1e:	3718      	adds	r7, #24
+ 8000e20:	46bd      	mov	sp, r7
+ 8000e22:	bd80      	pop	{r7, pc}
+
+08000e24 <w5500_write_tcp_ovrflw>:
+
+void w5500_write_tcp_ovrflw (uint16_t addr, uint8_t bsb,uint16_t len_1st_chnk,uint16_t len_2nd_chnk)
+{
+ 8000e24:	b590      	push	{r4, r7, lr}
+ 8000e26:	b087      	sub	sp, #28
+ 8000e28:	af00      	add	r7, sp, #0
+ 8000e2a:	4604      	mov	r4, r0
+ 8000e2c:	4608      	mov	r0, r1
+ 8000e2e:	4611      	mov	r1, r2
+ 8000e30:	461a      	mov	r2, r3
+ 8000e32:	4623      	mov	r3, r4
+ 8000e34:	80fb      	strh	r3, [r7, #6]
+ 8000e36:	4603      	mov	r3, r0
+ 8000e38:	717b      	strb	r3, [r7, #5]
+ 8000e3a:	460b      	mov	r3, r1
+ 8000e3c:	807b      	strh	r3, [r7, #2]
+ 8000e3e:	4613      	mov	r3, r2
+ 8000e40:	803b      	strh	r3, [r7, #0]
+	int j = 0;
+ 8000e42:	2300      	movs	r3, #0
+ 8000e44:	617b      	str	r3, [r7, #20]
+    W5500_CS_LOW();
+ 8000e46:	4b3c      	ldr	r3, [pc, #240]	@ (8000f38 <w5500_write_tcp_ovrflw+0x114>)
+ 8000e48:	695b      	ldr	r3, [r3, #20]
+ 8000e4a:	4a3b      	ldr	r2, [pc, #236]	@ (8000f38 <w5500_write_tcp_ovrflw+0x114>)
+ 8000e4c:	f023 0340 	bic.w	r3, r3, #64	@ 0x40
+ 8000e50:	6153      	str	r3, [r2, #20]
+
+    SPI1_TxRx((addr >> 8 ) & 0xFF);              // Address high (discard RX)
+ 8000e52:	88fb      	ldrh	r3, [r7, #6]
+ 8000e54:	0a1b      	lsrs	r3, r3, #8
+ 8000e56:	b29b      	uxth	r3, r3
+ 8000e58:	b2db      	uxtb	r3, r3
+ 8000e5a:	4618      	mov	r0, r3
+ 8000e5c:	f7ff fad2 	bl	8000404 <SPI1_TxRx>
+    SPI1_TxRx((addr >> 0 ) & 0xFF);             // Address low  (discard RX)
+ 8000e60:	88fb      	ldrh	r3, [r7, #6]
+ 8000e62:	b2db      	uxtb	r3, r3
+ 8000e64:	4618      	mov	r0, r3
+ 8000e66:	f7ff facd 	bl	8000404 <SPI1_TxRx>
+    SPI1_TxRx(W5500_CTRL_WRITE(bsb));           // Control byte (discard RX)
+ 8000e6a:	f997 3005 	ldrsb.w	r3, [r7, #5]
+ 8000e6e:	00db      	lsls	r3, r3, #3
+ 8000e70:	b25b      	sxtb	r3, r3
+ 8000e72:	f043 0304 	orr.w	r3, r3, #4
+ 8000e76:	b25b      	sxtb	r3, r3
+ 8000e78:	b2db      	uxtb	r3, r3
+ 8000e7a:	4618      	mov	r0, r3
+ 8000e7c:	f7ff fac2 	bl	8000404 <SPI1_TxRx>
+
+    for (uint16_t i = 0; i < len_1st_chnk; i++) {
+ 8000e80:	2300      	movs	r3, #0
+ 8000e82:	827b      	strh	r3, [r7, #18]
+ 8000e84:	e00d      	b.n	8000ea2 <w5500_write_tcp_ovrflw+0x7e>
+        SPI1_TxRx(spi.tx_data[j]);			// Send dummy 0x00, COLLECT the response
+ 8000e86:	4a2d      	ldr	r2, [pc, #180]	@ (8000f3c <w5500_write_tcp_ovrflw+0x118>)
+ 8000e88:	697b      	ldr	r3, [r7, #20]
+ 8000e8a:	4413      	add	r3, r2
+ 8000e8c:	3303      	adds	r3, #3
+ 8000e8e:	781b      	ldrb	r3, [r3, #0]
+ 8000e90:	4618      	mov	r0, r3
+ 8000e92:	f7ff fab7 	bl	8000404 <SPI1_TxRx>
+        j++;
+ 8000e96:	697b      	ldr	r3, [r7, #20]
+ 8000e98:	3301      	adds	r3, #1
+ 8000e9a:	617b      	str	r3, [r7, #20]
+    for (uint16_t i = 0; i < len_1st_chnk; i++) {
+ 8000e9c:	8a7b      	ldrh	r3, [r7, #18]
+ 8000e9e:	3301      	adds	r3, #1
+ 8000ea0:	827b      	strh	r3, [r7, #18]
+ 8000ea2:	8a7a      	ldrh	r2, [r7, #18]
+ 8000ea4:	887b      	ldrh	r3, [r7, #2]
+ 8000ea6:	429a      	cmp	r2, r3
+ 8000ea8:	d3ed      	bcc.n	8000e86 <w5500_write_tcp_ovrflw+0x62>
+    }
+
+    W5500_CS_HIGH();
+ 8000eaa:	4b23      	ldr	r3, [pc, #140]	@ (8000f38 <w5500_write_tcp_ovrflw+0x114>)
+ 8000eac:	695b      	ldr	r3, [r3, #20]
+ 8000eae:	4a22      	ldr	r2, [pc, #136]	@ (8000f38 <w5500_write_tcp_ovrflw+0x114>)
+ 8000eb0:	f043 0340 	orr.w	r3, r3, #64	@ 0x40
+ 8000eb4:	6153      	str	r3, [r2, #20]
+
+    for (uint16_t i = 0; i < 1000; i++);
+ 8000eb6:	2300      	movs	r3, #0
+ 8000eb8:	823b      	strh	r3, [r7, #16]
+ 8000eba:	e002      	b.n	8000ec2 <w5500_write_tcp_ovrflw+0x9e>
+ 8000ebc:	8a3b      	ldrh	r3, [r7, #16]
+ 8000ebe:	3301      	adds	r3, #1
+ 8000ec0:	823b      	strh	r3, [r7, #16]
+ 8000ec2:	8a3b      	ldrh	r3, [r7, #16]
+ 8000ec4:	f5b3 7f7a 	cmp.w	r3, #1000	@ 0x3e8
+ 8000ec8:	d3f8      	bcc.n	8000ebc <w5500_write_tcp_ovrflw+0x98>
+
+    W5500_CS_LOW();
+ 8000eca:	4b1b      	ldr	r3, [pc, #108]	@ (8000f38 <w5500_write_tcp_ovrflw+0x114>)
+ 8000ecc:	695b      	ldr	r3, [r3, #20]
+ 8000ece:	4a1a      	ldr	r2, [pc, #104]	@ (8000f38 <w5500_write_tcp_ovrflw+0x114>)
+ 8000ed0:	f023 0340 	bic.w	r3, r3, #64	@ 0x40
+ 8000ed4:	6153      	str	r3, [r2, #20]
+
+    SPI1_TxRx(0);              					  // Address high (discard RX)
+ 8000ed6:	2000      	movs	r0, #0
+ 8000ed8:	f7ff fa94 	bl	8000404 <SPI1_TxRx>
+    SPI1_TxRx(0);              					 // Address low  (discard RX)
+ 8000edc:	2000      	movs	r0, #0
+ 8000ede:	f7ff fa91 	bl	8000404 <SPI1_TxRx>
+    SPI1_TxRx(W5500_CTRL_WRITE(bsb));            // Control byte (discard RX)
+ 8000ee2:	f997 3005 	ldrsb.w	r3, [r7, #5]
+ 8000ee6:	00db      	lsls	r3, r3, #3
+ 8000ee8:	b25b      	sxtb	r3, r3
+ 8000eea:	f043 0304 	orr.w	r3, r3, #4
+ 8000eee:	b25b      	sxtb	r3, r3
+ 8000ef0:	b2db      	uxtb	r3, r3
+ 8000ef2:	4618      	mov	r0, r3
+ 8000ef4:	f7ff fa86 	bl	8000404 <SPI1_TxRx>
+
+    for (uint16_t i = 0; i < len_2nd_chnk; i++) {
+ 8000ef8:	2300      	movs	r3, #0
+ 8000efa:	81fb      	strh	r3, [r7, #14]
+ 8000efc:	e00d      	b.n	8000f1a <w5500_write_tcp_ovrflw+0xf6>
+         SPI1_TxRx(spi.tx_data[j]);
+ 8000efe:	4a0f      	ldr	r2, [pc, #60]	@ (8000f3c <w5500_write_tcp_ovrflw+0x118>)
+ 8000f00:	697b      	ldr	r3, [r7, #20]
+ 8000f02:	4413      	add	r3, r2
+ 8000f04:	3303      	adds	r3, #3
+ 8000f06:	781b      	ldrb	r3, [r3, #0]
+ 8000f08:	4618      	mov	r0, r3
+ 8000f0a:	f7ff fa7b 	bl	8000404 <SPI1_TxRx>
+        j++;					// Send dummy 0x00, COLLECT the response
+ 8000f0e:	697b      	ldr	r3, [r7, #20]
+ 8000f10:	3301      	adds	r3, #1
+ 8000f12:	617b      	str	r3, [r7, #20]
+    for (uint16_t i = 0; i < len_2nd_chnk; i++) {
+ 8000f14:	89fb      	ldrh	r3, [r7, #14]
+ 8000f16:	3301      	adds	r3, #1
+ 8000f18:	81fb      	strh	r3, [r7, #14]
+ 8000f1a:	89fa      	ldrh	r2, [r7, #14]
+ 8000f1c:	883b      	ldrh	r3, [r7, #0]
+ 8000f1e:	429a      	cmp	r2, r3
+ 8000f20:	d3ed      	bcc.n	8000efe <w5500_write_tcp_ovrflw+0xda>
+    }
+
+    W5500_CS_HIGH();
+ 8000f22:	4b05      	ldr	r3, [pc, #20]	@ (8000f38 <w5500_write_tcp_ovrflw+0x114>)
+ 8000f24:	695b      	ldr	r3, [r3, #20]
+ 8000f26:	4a04      	ldr	r2, [pc, #16]	@ (8000f38 <w5500_write_tcp_ovrflw+0x114>)
+ 8000f28:	f043 0340 	orr.w	r3, r3, #64	@ 0x40
+ 8000f2c:	6153      	str	r3, [r2, #20]
+
+}
+ 8000f2e:	bf00      	nop
+ 8000f30:	371c      	adds	r7, #28
+ 8000f32:	46bd      	mov	sp, r7
+ 8000f34:	bd90      	pop	{r4, r7, pc}
+ 8000f36:	bf00      	nop
+ 8000f38:	40020400 	.word	0x40020400
+ 8000f3c:	20000030 	.word	0x20000030
+
+08000f40 <w5500_write_tcp>:
+
+void w5500_write_tcp (uint16_t addr, uint8_t bsb,uint16_t len)
+{
+ 8000f40:	b580      	push	{r7, lr}
+ 8000f42:	b084      	sub	sp, #16
+ 8000f44:	af00      	add	r7, sp, #0
+ 8000f46:	4603      	mov	r3, r0
+ 8000f48:	80fb      	strh	r3, [r7, #6]
+ 8000f4a:	460b      	mov	r3, r1
+ 8000f4c:	717b      	strb	r3, [r7, #5]
+ 8000f4e:	4613      	mov	r3, r2
+ 8000f50:	807b      	strh	r3, [r7, #2]
+
+    W5500_CS_LOW();
+ 8000f52:	4b1c      	ldr	r3, [pc, #112]	@ (8000fc4 <w5500_write_tcp+0x84>)
+ 8000f54:	695b      	ldr	r3, [r3, #20]
+ 8000f56:	4a1b      	ldr	r2, [pc, #108]	@ (8000fc4 <w5500_write_tcp+0x84>)
+ 8000f58:	f023 0340 	bic.w	r3, r3, #64	@ 0x40
+ 8000f5c:	6153      	str	r3, [r2, #20]
+
+    SPI1_TxRx((addr >> 8 ) & 0xFF);              // Address high (discard RX)
+ 8000f5e:	88fb      	ldrh	r3, [r7, #6]
+ 8000f60:	0a1b      	lsrs	r3, r3, #8
+ 8000f62:	b29b      	uxth	r3, r3
+ 8000f64:	b2db      	uxtb	r3, r3
+ 8000f66:	4618      	mov	r0, r3
+ 8000f68:	f7ff fa4c 	bl	8000404 <SPI1_TxRx>
+    SPI1_TxRx((addr >> 0 ) & 0xFF);             // Address low  (discard RX)
+ 8000f6c:	88fb      	ldrh	r3, [r7, #6]
+ 8000f6e:	b2db      	uxtb	r3, r3
+ 8000f70:	4618      	mov	r0, r3
+ 8000f72:	f7ff fa47 	bl	8000404 <SPI1_TxRx>
+    SPI1_TxRx(W5500_CTRL_WRITE(bsb));           // Control byte (discard RX)
+ 8000f76:	f997 3005 	ldrsb.w	r3, [r7, #5]
+ 8000f7a:	00db      	lsls	r3, r3, #3
+ 8000f7c:	b25b      	sxtb	r3, r3
+ 8000f7e:	f043 0304 	orr.w	r3, r3, #4
+ 8000f82:	b25b      	sxtb	r3, r3
+ 8000f84:	b2db      	uxtb	r3, r3
+ 8000f86:	4618      	mov	r0, r3
+ 8000f88:	f7ff fa3c 	bl	8000404 <SPI1_TxRx>
+
+    for (uint16_t i = 0; i < len; i++) {
+ 8000f8c:	2300      	movs	r3, #0
+ 8000f8e:	81fb      	strh	r3, [r7, #14]
+ 8000f90:	e009      	b.n	8000fa6 <w5500_write_tcp+0x66>
+         SPI1_TxRx(spi.tx_data[i]);			// Send dummy 0x00, COLLECT the response
+ 8000f92:	89fb      	ldrh	r3, [r7, #14]
+ 8000f94:	4a0c      	ldr	r2, [pc, #48]	@ (8000fc8 <w5500_write_tcp+0x88>)
+ 8000f96:	4413      	add	r3, r2
+ 8000f98:	78db      	ldrb	r3, [r3, #3]
+ 8000f9a:	4618      	mov	r0, r3
+ 8000f9c:	f7ff fa32 	bl	8000404 <SPI1_TxRx>
+    for (uint16_t i = 0; i < len; i++) {
+ 8000fa0:	89fb      	ldrh	r3, [r7, #14]
+ 8000fa2:	3301      	adds	r3, #1
+ 8000fa4:	81fb      	strh	r3, [r7, #14]
+ 8000fa6:	89fa      	ldrh	r2, [r7, #14]
+ 8000fa8:	887b      	ldrh	r3, [r7, #2]
+ 8000faa:	429a      	cmp	r2, r3
+ 8000fac:	d3f1      	bcc.n	8000f92 <w5500_write_tcp+0x52>
+
+    }
+    W5500_CS_HIGH();
+ 8000fae:	4b05      	ldr	r3, [pc, #20]	@ (8000fc4 <w5500_write_tcp+0x84>)
+ 8000fb0:	695b      	ldr	r3, [r3, #20]
+ 8000fb2:	4a04      	ldr	r2, [pc, #16]	@ (8000fc4 <w5500_write_tcp+0x84>)
+ 8000fb4:	f043 0340 	orr.w	r3, r3, #64	@ 0x40
+ 8000fb8:	6153      	str	r3, [r2, #20]
+}
+ 8000fba:	bf00      	nop
+ 8000fbc:	3710      	adds	r7, #16
+ 8000fbe:	46bd      	mov	sp, r7
+ 8000fc0:	bd80      	pop	{r7, pc}
+ 8000fc2:	bf00      	nop
+ 8000fc4:	40020400 	.word	0x40020400
+ 8000fc8:	20000030 	.word	0x20000030
+
+08000fcc <w5500_tcp_send>:
+
+uint16_t w5500_tcp_send(uint8_t sock, uint16_t len)
+{
+ 8000fcc:	b580      	push	{r7, lr}
+ 8000fce:	b086      	sub	sp, #24
+ 8000fd0:	af00      	add	r7, sp, #0
+ 8000fd2:	4603      	mov	r3, r0
+ 8000fd4:	460a      	mov	r2, r1
+ 8000fd6:	71fb      	strb	r3, [r7, #7]
+ 8000fd8:	4613      	mov	r3, r2
+ 8000fda:	80bb      	strh	r3, [r7, #4]
+    // ── Step 1: Wait for TX buffer to have enough free space ──────────
+	uint8_t temp[2] = {0};
+ 8000fdc:	2300      	movs	r3, #0
+ 8000fde:	813b      	strh	r3, [r7, #8]
+	temp[0] = spi.tx_data[0];
+ 8000fe0:	4b38      	ldr	r3, [pc, #224]	@ (80010c4 <w5500_tcp_send+0xf8>)
+ 8000fe2:	78db      	ldrb	r3, [r3, #3]
+ 8000fe4:	723b      	strb	r3, [r7, #8]
+	temp[1] = spi.tx_data[1];
+ 8000fe6:	4b37      	ldr	r3, [pc, #220]	@ (80010c4 <w5500_tcp_send+0xf8>)
+ 8000fe8:	791b      	ldrb	r3, [r3, #4]
+ 8000fea:	727b      	strb	r3, [r7, #9]
+    uint32_t timeout = 200000;
+ 8000fec:	4b36      	ldr	r3, [pc, #216]	@ (80010c8 <w5500_tcp_send+0xfc>)
+ 8000fee:	617b      	str	r3, [r7, #20]
+    uint16_t free_size = 0;
+ 8000ff0:	2300      	movs	r3, #0
+ 8000ff2:	827b      	strh	r3, [r7, #18]
+    do {
+        free_size = w5500_read16(Sn_TX_FSR, BSB_SOCK_REG(sock));
+ 8000ff4:	79fb      	ldrb	r3, [r7, #7]
+ 8000ff6:	009b      	lsls	r3, r3, #2
+ 8000ff8:	b2db      	uxtb	r3, r3
+ 8000ffa:	3301      	adds	r3, #1
+ 8000ffc:	b2db      	uxtb	r3, r3
+ 8000ffe:	4619      	mov	r1, r3
+ 8001000:	2020      	movs	r0, #32
+ 8001002:	f7ff fb4d 	bl	80006a0 <w5500_read16>
+ 8001006:	4603      	mov	r3, r0
+ 8001008:	827b      	strh	r3, [r7, #18]
+        if (--timeout == 0) return 0;   // TX buffer never freed — connection stalled
+ 800100a:	697b      	ldr	r3, [r7, #20]
+ 800100c:	3b01      	subs	r3, #1
+ 800100e:	617b      	str	r3, [r7, #20]
+ 8001010:	697b      	ldr	r3, [r7, #20]
+ 8001012:	2b00      	cmp	r3, #0
+ 8001014:	d101      	bne.n	800101a <w5500_tcp_send+0x4e>
+ 8001016:	2300      	movs	r3, #0
+ 8001018:	e04f      	b.n	80010ba <w5500_tcp_send+0xee>
+    } while (free_size < len);
+ 800101a:	8a7a      	ldrh	r2, [r7, #18]
+ 800101c:	88bb      	ldrh	r3, [r7, #4]
+ 800101e:	429a      	cmp	r2, r3
+ 8001020:	d3e8      	bcc.n	8000ff4 <w5500_tcp_send+0x28>
+
+    // ── Step 2: Read the TX write pointer ────────────────────────────
+    uint16_t tx_wr = w5500_read16(Sn_TX_WR, BSB_SOCK_REG(sock));
+ 8001022:	79fb      	ldrb	r3, [r7, #7]
+ 8001024:	009b      	lsls	r3, r3, #2
+ 8001026:	b2db      	uxtb	r3, r3
+ 8001028:	3301      	adds	r3, #1
+ 800102a:	b2db      	uxtb	r3, r3
+ 800102c:	4619      	mov	r1, r3
+ 800102e:	2024      	movs	r0, #36	@ 0x24
+ 8001030:	f7ff fb36 	bl	80006a0 <w5500_read16>
+ 8001034:	4603      	mov	r3, r0
+ 8001036:	823b      	strh	r3, [r7, #16]
+
+    // ── Step 3: Calculate physical address in TX buffer ──────────────
+    uint16_t offset = tx_wr & W5500_TX_BUF_MASK;
+ 8001038:	8a3b      	ldrh	r3, [r7, #16]
+ 800103a:	f3c3 030a 	ubfx	r3, r3, #0, #11
+ 800103e:	81fb      	strh	r3, [r7, #14]
+
+    // ── Step 4: Write data to TX buffer (handle circular wrap) ───────
+    if (offset + len > W5500_TX_BUF_SIZE) {
+ 8001040:	89fa      	ldrh	r2, [r7, #14]
+ 8001042:	88bb      	ldrh	r3, [r7, #4]
+ 8001044:	4413      	add	r3, r2
+ 8001046:	f5b3 6f00 	cmp.w	r3, #2048	@ 0x800
+ 800104a:	dd12      	ble.n	8001072 <w5500_tcp_send+0xa6>
+        // Data wraps around — split write
+        uint16_t first_chunk  = W5500_TX_BUF_SIZE - offset;
+ 800104c:	89fb      	ldrh	r3, [r7, #14]
+ 800104e:	f5c3 6300 	rsb	r3, r3, #2048	@ 0x800
+ 8001052:	81bb      	strh	r3, [r7, #12]
+        uint16_t second_chunk = len - first_chunk;
+ 8001054:	88ba      	ldrh	r2, [r7, #4]
+ 8001056:	89bb      	ldrh	r3, [r7, #12]
+ 8001058:	1ad3      	subs	r3, r2, r3
+ 800105a:	817b      	strh	r3, [r7, #10]
+
+      //  w5500_write(offset, BSB_SOCK_TX(sock), buf,               first_chunk);
+      //  w5500_write(0,      BSB_SOCK_TX(sock), buf + first_chunk, second_chunk);
+
+        w5500_write_tcp_ovrflw(offset,BSB_SOCK_TX(sock), first_chunk, second_chunk);
+ 800105c:	79fb      	ldrb	r3, [r7, #7]
+ 800105e:	009b      	lsls	r3, r3, #2
+ 8001060:	b2db      	uxtb	r3, r3
+ 8001062:	3302      	adds	r3, #2
+ 8001064:	b2d9      	uxtb	r1, r3
+ 8001066:	897b      	ldrh	r3, [r7, #10]
+ 8001068:	89ba      	ldrh	r2, [r7, #12]
+ 800106a:	89f8      	ldrh	r0, [r7, #14]
+ 800106c:	f7ff feda 	bl	8000e24 <w5500_write_tcp_ovrflw>
+ 8001070:	e009      	b.n	8001086 <w5500_tcp_send+0xba>
+
+    } else {
+        // No wrap — single write
+        w5500_write_tcp(offset, BSB_SOCK_TX(sock), len);
+ 8001072:	79fb      	ldrb	r3, [r7, #7]
+ 8001074:	009b      	lsls	r3, r3, #2
+ 8001076:	b2db      	uxtb	r3, r3
+ 8001078:	3302      	adds	r3, #2
+ 800107a:	b2d9      	uxtb	r1, r3
+ 800107c:	88ba      	ldrh	r2, [r7, #4]
+ 800107e:	89fb      	ldrh	r3, [r7, #14]
+ 8001080:	4618      	mov	r0, r3
+ 8001082:	f7ff ff5d 	bl	8000f40 <w5500_write_tcp>
+    }
+
+    // ── Step 5: Advance the TX write pointer ─────────────────────────
+    tx_wr += len;
+ 8001086:	8a3a      	ldrh	r2, [r7, #16]
+ 8001088:	88bb      	ldrh	r3, [r7, #4]
+ 800108a:	4413      	add	r3, r2
+ 800108c:	823b      	strh	r3, [r7, #16]
+    spi.tx_data[0] = temp[0];
+ 800108e:	7a3a      	ldrb	r2, [r7, #8]
+ 8001090:	4b0c      	ldr	r3, [pc, #48]	@ (80010c4 <w5500_tcp_send+0xf8>)
+ 8001092:	70da      	strb	r2, [r3, #3]
+    spi.tx_data[1] = temp[1];
+ 8001094:	7a7a      	ldrb	r2, [r7, #9]
+ 8001096:	4b0b      	ldr	r3, [pc, #44]	@ (80010c4 <w5500_tcp_send+0xf8>)
+ 8001098:	711a      	strb	r2, [r3, #4]
+    w5500_write16(Sn_TX_WR, BSB_SOCK_REG(sock), tx_wr);
+ 800109a:	79fb      	ldrb	r3, [r7, #7]
+ 800109c:	009b      	lsls	r3, r3, #2
+ 800109e:	b2db      	uxtb	r3, r3
+ 80010a0:	3301      	adds	r3, #1
+ 80010a2:	b2db      	uxtb	r3, r3
+ 80010a4:	8a3a      	ldrh	r2, [r7, #16]
+ 80010a6:	4619      	mov	r1, r3
+ 80010a8:	2024      	movs	r0, #36	@ 0x24
+ 80010aa:	f7ff faad 	bl	8000608 <w5500_write16>
+
+    // ── Step 6: Issue SEND command ────────────────────────────────────
+    // THIS triggers W5500 to actually take the data from TX buffer
+    // and transmit it as a TCP segment over Ethernet.
+    // Without this command, the data sits in the buffer doing nothing.
+    w5500_socket_cmd(sock, Sn_CR_SEND);
+ 80010ae:	79fb      	ldrb	r3, [r7, #7]
+ 80010b0:	2120      	movs	r1, #32
+ 80010b2:	4618      	mov	r0, r3
+ 80010b4:	f7ff fc54 	bl	8000960 <w5500_socket_cmd>
+
+    return len;
+ 80010b8:	88bb      	ldrh	r3, [r7, #4]
+}
+ 80010ba:	4618      	mov	r0, r3
+ 80010bc:	3718      	adds	r7, #24
+ 80010be:	46bd      	mov	sp, r7
+ 80010c0:	bd80      	pop	{r7, pc}
+ 80010c2:	bf00      	nop
+ 80010c4:	20000030 	.word	0x20000030
+ 80010c8:	00030d40 	.word	0x00030d40
+
+080010cc <modbus_process>:
+//  Takes a raw received buffer, parses the Modbus TCP frame,
+//  executes the request against our register map,
+//  builds a response, and returns the response length.
+// ════════════════════════════════════════════════════════════════════
+static uint16_t modbus_process(uint16_t req_len)
+{
+ 80010cc:	b480      	push	{r7}
+ 80010ce:	b08b      	sub	sp, #44	@ 0x2c
+ 80010d0:	af00      	add	r7, sp, #0
+ 80010d2:	4603      	mov	r3, r0
+ 80010d4:	80fb      	strh	r3, [r7, #6]
+    // ── Sanity check: must have at least MBAP header + FC ────────────
+    if (req_len < 8) return 0;
+ 80010d6:	88fb      	ldrh	r3, [r7, #6]
+ 80010d8:	2b07      	cmp	r3, #7
+ 80010da:	d801      	bhi.n	80010e0 <modbus_process+0x14>
+ 80010dc:	2300      	movs	r3, #0
+ 80010de:	e1b7      	b.n	8001450 <modbus_process+0x384>
+
+    // ── Extract MBAP fields ──────────────────────────────────────────
+    uint16_t transaction_id = ((uint16_t)spi.rx_data[0] << 8) | spi.rx_data[1];
+ 80010e0:	4b9f      	ldr	r3, [pc, #636]	@ (8001360 <modbus_process+0x294>)
+ 80010e2:	f893 3067 	ldrb.w	r3, [r3, #103]	@ 0x67
+ 80010e6:	b21b      	sxth	r3, r3
+ 80010e8:	021b      	lsls	r3, r3, #8
+ 80010ea:	b21a      	sxth	r2, r3
+ 80010ec:	4b9c      	ldr	r3, [pc, #624]	@ (8001360 <modbus_process+0x294>)
+ 80010ee:	f893 3068 	ldrb.w	r3, [r3, #104]	@ 0x68
+ 80010f2:	b21b      	sxth	r3, r3
+ 80010f4:	4313      	orrs	r3, r2
+ 80010f6:	b21b      	sxth	r3, r3
+ 80010f8:	83fb      	strh	r3, [r7, #30]
+    // protocol_id spi.rx_data[2:3] should be 0x0000
+    // length      spi.rx_data[4:5] = number of bytes following
+    uint8_t  unit_id        = spi.rx_data[6];
+ 80010fa:	4b99      	ldr	r3, [pc, #612]	@ (8001360 <modbus_process+0x294>)
+ 80010fc:	f893 306d 	ldrb.w	r3, [r3, #109]	@ 0x6d
+ 8001100:	777b      	strb	r3, [r7, #29]
+    uint8_t  function_code  = spi.rx_data[7];
+ 8001102:	4b97      	ldr	r3, [pc, #604]	@ (8001360 <modbus_process+0x294>)
+ 8001104:	f893 306e 	ldrb.w	r3, [r3, #110]	@ 0x6e
+ 8001108:	773b      	strb	r3, [r7, #28]
+
+    // ── PDU data starts at byte 8 ────────────────────────────────────
+    uint16_t start_addr  = ((uint16_t)spi.rx_data[8]  << 8) | spi.rx_data[9];
+ 800110a:	4b95      	ldr	r3, [pc, #596]	@ (8001360 <modbus_process+0x294>)
+ 800110c:	f893 306f 	ldrb.w	r3, [r3, #111]	@ 0x6f
+ 8001110:	b21b      	sxth	r3, r3
+ 8001112:	021b      	lsls	r3, r3, #8
+ 8001114:	b21a      	sxth	r2, r3
+ 8001116:	4b92      	ldr	r3, [pc, #584]	@ (8001360 <modbus_process+0x294>)
+ 8001118:	f893 3070 	ldrb.w	r3, [r3, #112]	@ 0x70
+ 800111c:	b21b      	sxth	r3, r3
+ 800111e:	4313      	orrs	r3, r2
+ 8001120:	b21b      	sxth	r3, r3
+ 8001122:	837b      	strh	r3, [r7, #26]
+    uint16_t quantity    = ((uint16_t)spi.rx_data[10] << 8) | spi.rx_data[11];
+ 8001124:	4b8e      	ldr	r3, [pc, #568]	@ (8001360 <modbus_process+0x294>)
+ 8001126:	f893 3071 	ldrb.w	r3, [r3, #113]	@ 0x71
+ 800112a:	b21b      	sxth	r3, r3
+ 800112c:	021b      	lsls	r3, r3, #8
+ 800112e:	b21a      	sxth	r2, r3
+ 8001130:	4b8b      	ldr	r3, [pc, #556]	@ (8001360 <modbus_process+0x294>)
+ 8001132:	f893 3072 	ldrb.w	r3, [r3, #114]	@ 0x72
+ 8001136:	b21b      	sxth	r3, r3
+ 8001138:	4313      	orrs	r3, r2
+ 800113a:	b21b      	sxth	r3, r3
+ 800113c:	833b      	strh	r3, [r7, #24]
+
+    // ── Build response MBAP header (same transaction ID, echoed back) ─
+    spi.tx_data[0] = (transaction_id >> 8) & 0xFF;   // Transaction ID high
+ 800113e:	8bfb      	ldrh	r3, [r7, #30]
+ 8001140:	0a1b      	lsrs	r3, r3, #8
+ 8001142:	b29b      	uxth	r3, r3
+ 8001144:	b2da      	uxtb	r2, r3
+ 8001146:	4b86      	ldr	r3, [pc, #536]	@ (8001360 <modbus_process+0x294>)
+ 8001148:	70da      	strb	r2, [r3, #3]
+    spi.tx_data[1] =  transaction_id       & 0xFF;   // Transaction ID low
+ 800114a:	8bfb      	ldrh	r3, [r7, #30]
+ 800114c:	b2da      	uxtb	r2, r3
+ 800114e:	4b84      	ldr	r3, [pc, #528]	@ (8001360 <modbus_process+0x294>)
+ 8001150:	711a      	strb	r2, [r3, #4]
+    spi.tx_data[2] = 0x00;                            // Protocol ID high (always 0)
+ 8001152:	4b83      	ldr	r3, [pc, #524]	@ (8001360 <modbus_process+0x294>)
+ 8001154:	2200      	movs	r2, #0
+ 8001156:	715a      	strb	r2, [r3, #5]
+    spi.tx_data[3] = 0x00;                            // Protocol ID low  (always 0)
+ 8001158:	4b81      	ldr	r3, [pc, #516]	@ (8001360 <modbus_process+0x294>)
+ 800115a:	2200      	movs	r2, #0
+ 800115c:	719a      	strb	r2, [r3, #6]
+    // spi.tx_data[4:5] = length (fill after we know response size)
+    spi.tx_data[6] = unit_id;                         // Unit ID echoed back
+ 800115e:	4a80      	ldr	r2, [pc, #512]	@ (8001360 <modbus_process+0x294>)
+ 8001160:	7f7b      	ldrb	r3, [r7, #29]
+ 8001162:	7253      	strb	r3, [r2, #9]
+    spi.tx_data[7] = function_code;                   // Function code echoed back
+ 8001164:	4a7e      	ldr	r2, [pc, #504]	@ (8001360 <modbus_process+0x294>)
+ 8001166:	7f3b      	ldrb	r3, [r7, #28]
+ 8001168:	7293      	strb	r3, [r2, #10]
+
+    uint16_t resp_pdu_len = 0;   // PDU length (everything after unit ID)
+ 800116a:	2300      	movs	r3, #0
+ 800116c:	84fb      	strh	r3, [r7, #38]	@ 0x26
+
+    switch (function_code)
+ 800116e:	7f3b      	ldrb	r3, [r7, #28]
+ 8001170:	3b03      	subs	r3, #3
+ 8001172:	2b0d      	cmp	r3, #13
+ 8001174:	f200 8151 	bhi.w	800141a <modbus_process+0x34e>
+ 8001178:	a201      	add	r2, pc, #4	@ (adr r2, 8001180 <modbus_process+0xb4>)
+ 800117a:	f852 f023 	ldr.w	pc, [r2, r3, lsl #2]
+ 800117e:	bf00      	nop
+ 8001180:	080011b9 	.word	0x080011b9
+ 8001184:	08001261 	.word	0x08001261
+ 8001188:	0800141b 	.word	0x0800141b
+ 800118c:	080012f1 	.word	0x080012f1
+ 8001190:	0800141b 	.word	0x0800141b
+ 8001194:	0800141b 	.word	0x0800141b
+ 8001198:	0800141b 	.word	0x0800141b
+ 800119c:	0800141b 	.word	0x0800141b
+ 80011a0:	0800141b 	.word	0x0800141b
+ 80011a4:	0800141b 	.word	0x0800141b
+ 80011a8:	0800141b 	.word	0x0800141b
+ 80011ac:	0800141b 	.word	0x0800141b
+ 80011b0:	0800141b 	.word	0x0800141b
+ 80011b4:	0800136d 	.word	0x0800136d
+        //  Request:  start_addr[2] + quantity[2]
+        //  Response: byte_count[1] + register_values[quantity*2]
+        // ────────────────────────────────────────────────────────────
+        case FC_READ_HOLDING_REGISTERS:
+        {
+            if (quantity < 1 || quantity > 125) {
+ 80011b8:	8b3b      	ldrh	r3, [r7, #24]
+ 80011ba:	2b00      	cmp	r3, #0
+ 80011bc:	d002      	beq.n	80011c4 <modbus_process+0xf8>
+ 80011be:	8b3b      	ldrh	r3, [r7, #24]
+ 80011c0:	2b7d      	cmp	r3, #125	@ 0x7d
+ 80011c2:	d90b      	bls.n	80011dc <modbus_process+0x110>
+                // Exception: Illegal data value
+                spi.tx_data[7] = function_code | 0x80;
+ 80011c4:	7f3b      	ldrb	r3, [r7, #28]
+ 80011c6:	f063 037f 	orn	r3, r3, #127	@ 0x7f
+ 80011ca:	b2da      	uxtb	r2, r3
+ 80011cc:	4b64      	ldr	r3, [pc, #400]	@ (8001360 <modbus_process+0x294>)
+ 80011ce:	729a      	strb	r2, [r3, #10]
+                spi.tx_data[8] = MB_EX_ILLEGAL_DATA_VALUE;
+ 80011d0:	4b63      	ldr	r3, [pc, #396]	@ (8001360 <modbus_process+0x294>)
+ 80011d2:	2203      	movs	r2, #3
+ 80011d4:	72da      	strb	r2, [r3, #11]
+                resp_pdu_len = 3;   // unit_id + error_fc + exception_code
+ 80011d6:	2303      	movs	r3, #3
+ 80011d8:	84fb      	strh	r3, [r7, #38]	@ 0x26
+                break;
+ 80011da:	e12a      	b.n	8001432 <modbus_process+0x366>
+            }
+            if ((start_addr + quantity) > 125) {
+ 80011dc:	8b7a      	ldrh	r2, [r7, #26]
+ 80011de:	8b3b      	ldrh	r3, [r7, #24]
+ 80011e0:	4413      	add	r3, r2
+ 80011e2:	2b7d      	cmp	r3, #125	@ 0x7d
+ 80011e4:	dd0b      	ble.n	80011fe <modbus_process+0x132>
+                // Exception: Address out of range
+                spi.tx_data[7] = function_code | 0x80;
+ 80011e6:	7f3b      	ldrb	r3, [r7, #28]
+ 80011e8:	f063 037f 	orn	r3, r3, #127	@ 0x7f
+ 80011ec:	b2da      	uxtb	r2, r3
+ 80011ee:	4b5c      	ldr	r3, [pc, #368]	@ (8001360 <modbus_process+0x294>)
+ 80011f0:	729a      	strb	r2, [r3, #10]
+                spi.tx_data[8] = MB_EX_ILLEGAL_DATA_ADDRESS;
+ 80011f2:	4b5b      	ldr	r3, [pc, #364]	@ (8001360 <modbus_process+0x294>)
+ 80011f4:	2202      	movs	r2, #2
+ 80011f6:	72da      	strb	r2, [r3, #11]
+                resp_pdu_len = 3;
+ 80011f8:	2303      	movs	r3, #3
+ 80011fa:	84fb      	strh	r3, [r7, #38]	@ 0x26
+                break;
+ 80011fc:	e119      	b.n	8001432 <modbus_process+0x366>
+            }
+
+            uint8_t byte_count = quantity * 2;
+ 80011fe:	8b3b      	ldrh	r3, [r7, #24]
+ 8001200:	b2db      	uxtb	r3, r3
+ 8001202:	005b      	lsls	r3, r3, #1
+ 8001204:	73fb      	strb	r3, [r7, #15]
+            spi.tx_data[8] = byte_count;   // Number of data bytes to follow
+ 8001206:	4a56      	ldr	r2, [pc, #344]	@ (8001360 <modbus_process+0x294>)
+ 8001208:	7bfb      	ldrb	r3, [r7, #15]
+ 800120a:	72d3      	strb	r3, [r2, #11]
+
+            for (uint16_t i = 0; i < quantity; i++) {
+ 800120c:	2300      	movs	r3, #0
+ 800120e:	84bb      	strh	r3, [r7, #36]	@ 0x24
+ 8001210:	e01d      	b.n	800124e <modbus_process+0x182>
+                uint16_t val = holding_registers[start_addr + i];
+ 8001212:	8b7a      	ldrh	r2, [r7, #26]
+ 8001214:	8cbb      	ldrh	r3, [r7, #36]	@ 0x24
+ 8001216:	4413      	add	r3, r2
+ 8001218:	4a52      	ldr	r2, [pc, #328]	@ (8001364 <modbus_process+0x298>)
+ 800121a:	f832 3013 	ldrh.w	r3, [r2, r3, lsl #1]
+ 800121e:	81bb      	strh	r3, [r7, #12]
+                spi.tx_data[9  + i*2] = (val >> 8) & 0xFF;   // High byte first (big-endian)
+ 8001220:	89bb      	ldrh	r3, [r7, #12]
+ 8001222:	0a1b      	lsrs	r3, r3, #8
+ 8001224:	b29a      	uxth	r2, r3
+ 8001226:	8cbb      	ldrh	r3, [r7, #36]	@ 0x24
+ 8001228:	005b      	lsls	r3, r3, #1
+ 800122a:	3309      	adds	r3, #9
+ 800122c:	b2d1      	uxtb	r1, r2
+ 800122e:	4a4c      	ldr	r2, [pc, #304]	@ (8001360 <modbus_process+0x294>)
+ 8001230:	4413      	add	r3, r2
+ 8001232:	460a      	mov	r2, r1
+ 8001234:	70da      	strb	r2, [r3, #3]
+                spi.tx_data[10 + i*2] =  val        & 0xFF;   // Low byte
+ 8001236:	8cbb      	ldrh	r3, [r7, #36]	@ 0x24
+ 8001238:	3305      	adds	r3, #5
+ 800123a:	005b      	lsls	r3, r3, #1
+ 800123c:	89ba      	ldrh	r2, [r7, #12]
+ 800123e:	b2d1      	uxtb	r1, r2
+ 8001240:	4a47      	ldr	r2, [pc, #284]	@ (8001360 <modbus_process+0x294>)
+ 8001242:	4413      	add	r3, r2
+ 8001244:	460a      	mov	r2, r1
+ 8001246:	70da      	strb	r2, [r3, #3]
+            for (uint16_t i = 0; i < quantity; i++) {
+ 8001248:	8cbb      	ldrh	r3, [r7, #36]	@ 0x24
+ 800124a:	3301      	adds	r3, #1
+ 800124c:	84bb      	strh	r3, [r7, #36]	@ 0x24
+ 800124e:	8cba      	ldrh	r2, [r7, #36]	@ 0x24
+ 8001250:	8b3b      	ldrh	r3, [r7, #24]
+ 8001252:	429a      	cmp	r2, r3
+ 8001254:	d3dd      	bcc.n	8001212 <modbus_process+0x146>
+            }
+            resp_pdu_len = 2 + 1 + byte_count;   // FC + byte_count + data
+ 8001256:	7bfb      	ldrb	r3, [r7, #15]
+ 8001258:	b29b      	uxth	r3, r3
+ 800125a:	3303      	adds	r3, #3
+ 800125c:	84fb      	strh	r3, [r7, #38]	@ 0x26
+            break;
+ 800125e:	e0e8      	b.n	8001432 <modbus_process+0x366>
+        //  FC04: Read Input Registers (sensor data, read-only)
+        //  Same format as FC03 but reads input_registers[]
+        // ────────────────────────────────────────────────────────────
+        case FC_READ_INPUT_REGISTERS:
+        {
+            if (quantity < 1 || quantity > 125 || (start_addr + quantity) > 125) {
+ 8001260:	8b3b      	ldrh	r3, [r7, #24]
+ 8001262:	2b00      	cmp	r3, #0
+ 8001264:	d007      	beq.n	8001276 <modbus_process+0x1aa>
+ 8001266:	8b3b      	ldrh	r3, [r7, #24]
+ 8001268:	2b7d      	cmp	r3, #125	@ 0x7d
+ 800126a:	d804      	bhi.n	8001276 <modbus_process+0x1aa>
+ 800126c:	8b7a      	ldrh	r2, [r7, #26]
+ 800126e:	8b3b      	ldrh	r3, [r7, #24]
+ 8001270:	4413      	add	r3, r2
+ 8001272:	2b7d      	cmp	r3, #125	@ 0x7d
+ 8001274:	dd0b      	ble.n	800128e <modbus_process+0x1c2>
+                spi.tx_data[7] = function_code | 0x80;
+ 8001276:	7f3b      	ldrb	r3, [r7, #28]
+ 8001278:	f063 037f 	orn	r3, r3, #127	@ 0x7f
+ 800127c:	b2da      	uxtb	r2, r3
+ 800127e:	4b38      	ldr	r3, [pc, #224]	@ (8001360 <modbus_process+0x294>)
+ 8001280:	729a      	strb	r2, [r3, #10]
+                spi.tx_data[8] = MB_EX_ILLEGAL_DATA_ADDRESS;
+ 8001282:	4b37      	ldr	r3, [pc, #220]	@ (8001360 <modbus_process+0x294>)
+ 8001284:	2202      	movs	r2, #2
+ 8001286:	72da      	strb	r2, [r3, #11]
+                resp_pdu_len = 3;
+ 8001288:	2303      	movs	r3, #3
+ 800128a:	84fb      	strh	r3, [r7, #38]	@ 0x26
+                break;
+ 800128c:	e0d1      	b.n	8001432 <modbus_process+0x366>
+            }
+
+            uint8_t byte_count = quantity * 2;
+ 800128e:	8b3b      	ldrh	r3, [r7, #24]
+ 8001290:	b2db      	uxtb	r3, r3
+ 8001292:	005b      	lsls	r3, r3, #1
+ 8001294:	74fb      	strb	r3, [r7, #19]
+            spi.tx_data[8] = byte_count;
+ 8001296:	4a32      	ldr	r2, [pc, #200]	@ (8001360 <modbus_process+0x294>)
+ 8001298:	7cfb      	ldrb	r3, [r7, #19]
+ 800129a:	72d3      	strb	r3, [r2, #11]
+
+            for (uint16_t i = 0; i < quantity; i++) {
+ 800129c:	2300      	movs	r3, #0
+ 800129e:	847b      	strh	r3, [r7, #34]	@ 0x22
+ 80012a0:	e01d      	b.n	80012de <modbus_process+0x212>
+                uint16_t val = input_registers[start_addr + i];
+ 80012a2:	8b7a      	ldrh	r2, [r7, #26]
+ 80012a4:	8c7b      	ldrh	r3, [r7, #34]	@ 0x22
+ 80012a6:	4413      	add	r3, r2
+ 80012a8:	4a2f      	ldr	r2, [pc, #188]	@ (8001368 <modbus_process+0x29c>)
+ 80012aa:	f832 3013 	ldrh.w	r3, [r2, r3, lsl #1]
+ 80012ae:	823b      	strh	r3, [r7, #16]
+                spi.tx_data[9  + i*2] = (val >> 8) & 0xFF;
+ 80012b0:	8a3b      	ldrh	r3, [r7, #16]
+ 80012b2:	0a1b      	lsrs	r3, r3, #8
+ 80012b4:	b29a      	uxth	r2, r3
+ 80012b6:	8c7b      	ldrh	r3, [r7, #34]	@ 0x22
+ 80012b8:	005b      	lsls	r3, r3, #1
+ 80012ba:	3309      	adds	r3, #9
+ 80012bc:	b2d1      	uxtb	r1, r2
+ 80012be:	4a28      	ldr	r2, [pc, #160]	@ (8001360 <modbus_process+0x294>)
+ 80012c0:	4413      	add	r3, r2
+ 80012c2:	460a      	mov	r2, r1
+ 80012c4:	70da      	strb	r2, [r3, #3]
+                spi.tx_data[10 + i*2] =  val        & 0xFF;
+ 80012c6:	8c7b      	ldrh	r3, [r7, #34]	@ 0x22
+ 80012c8:	3305      	adds	r3, #5
+ 80012ca:	005b      	lsls	r3, r3, #1
+ 80012cc:	8a3a      	ldrh	r2, [r7, #16]
+ 80012ce:	b2d1      	uxtb	r1, r2
+ 80012d0:	4a23      	ldr	r2, [pc, #140]	@ (8001360 <modbus_process+0x294>)
+ 80012d2:	4413      	add	r3, r2
+ 80012d4:	460a      	mov	r2, r1
+ 80012d6:	70da      	strb	r2, [r3, #3]
+            for (uint16_t i = 0; i < quantity; i++) {
+ 80012d8:	8c7b      	ldrh	r3, [r7, #34]	@ 0x22
+ 80012da:	3301      	adds	r3, #1
+ 80012dc:	847b      	strh	r3, [r7, #34]	@ 0x22
+ 80012de:	8c7a      	ldrh	r2, [r7, #34]	@ 0x22
+ 80012e0:	8b3b      	ldrh	r3, [r7, #24]
+ 80012e2:	429a      	cmp	r2, r3
+ 80012e4:	d3dd      	bcc.n	80012a2 <modbus_process+0x1d6>
+            }
+            resp_pdu_len = 2 + 1 + byte_count;
+ 80012e6:	7cfb      	ldrb	r3, [r7, #19]
+ 80012e8:	b29b      	uxth	r3, r3
+ 80012ea:	3303      	adds	r3, #3
+ 80012ec:	84fb      	strh	r3, [r7, #38]	@ 0x26
+            break;
+ 80012ee:	e0a0      	b.n	8001432 <modbus_process+0x366>
+        //  Request:  register_addr[2] + register_value[2]
+        //  Response: echo back the exact same request
+        // ────────────────────────────────────────────────────────────
+        case FC_WRITE_SINGLE_REGISTER:
+        {
+            if (start_addr >= 125) {
+ 80012f0:	8b7b      	ldrh	r3, [r7, #26]
+ 80012f2:	2b7c      	cmp	r3, #124	@ 0x7c
+ 80012f4:	d90b      	bls.n	800130e <modbus_process+0x242>
+                spi.tx_data[7] = function_code | 0x80;
+ 80012f6:	7f3b      	ldrb	r3, [r7, #28]
+ 80012f8:	f063 037f 	orn	r3, r3, #127	@ 0x7f
+ 80012fc:	b2da      	uxtb	r2, r3
+ 80012fe:	4b18      	ldr	r3, [pc, #96]	@ (8001360 <modbus_process+0x294>)
+ 8001300:	729a      	strb	r2, [r3, #10]
+                spi.tx_data[8] = MB_EX_ILLEGAL_DATA_ADDRESS;
+ 8001302:	4b17      	ldr	r3, [pc, #92]	@ (8001360 <modbus_process+0x294>)
+ 8001304:	2202      	movs	r2, #2
+ 8001306:	72da      	strb	r2, [r3, #11]
+                resp_pdu_len = 3;
+ 8001308:	2303      	movs	r3, #3
+ 800130a:	84fb      	strh	r3, [r7, #38]	@ 0x26
+                break;
+ 800130c:	e091      	b.n	8001432 <modbus_process+0x366>
+            }
+
+            uint16_t write_val = ((uint16_t)spi.rx_data[10] << 8) | spi.rx_data[11];
+ 800130e:	4b14      	ldr	r3, [pc, #80]	@ (8001360 <modbus_process+0x294>)
+ 8001310:	f893 3071 	ldrb.w	r3, [r3, #113]	@ 0x71
+ 8001314:	b21b      	sxth	r3, r3
+ 8001316:	021b      	lsls	r3, r3, #8
+ 8001318:	b21a      	sxth	r2, r3
+ 800131a:	4b11      	ldr	r3, [pc, #68]	@ (8001360 <modbus_process+0x294>)
+ 800131c:	f893 3072 	ldrb.w	r3, [r3, #114]	@ 0x72
+ 8001320:	b21b      	sxth	r3, r3
+ 8001322:	4313      	orrs	r3, r2
+ 8001324:	b21b      	sxth	r3, r3
+ 8001326:	82bb      	strh	r3, [r7, #20]
+            holding_registers[start_addr] = write_val;
+ 8001328:	8b7b      	ldrh	r3, [r7, #26]
+ 800132a:	490e      	ldr	r1, [pc, #56]	@ (8001364 <modbus_process+0x298>)
+ 800132c:	8aba      	ldrh	r2, [r7, #20]
+ 800132e:	f821 2013 	strh.w	r2, [r1, r3, lsl #1]
+
+            // Echo back: addr[2] + value[2]
+            spi.tx_data[8]  = spi.rx_data[8];
+ 8001332:	4b0b      	ldr	r3, [pc, #44]	@ (8001360 <modbus_process+0x294>)
+ 8001334:	f893 206f 	ldrb.w	r2, [r3, #111]	@ 0x6f
+ 8001338:	4b09      	ldr	r3, [pc, #36]	@ (8001360 <modbus_process+0x294>)
+ 800133a:	72da      	strb	r2, [r3, #11]
+            spi.tx_data[9]  = spi.rx_data[9];
+ 800133c:	4b08      	ldr	r3, [pc, #32]	@ (8001360 <modbus_process+0x294>)
+ 800133e:	f893 2070 	ldrb.w	r2, [r3, #112]	@ 0x70
+ 8001342:	4b07      	ldr	r3, [pc, #28]	@ (8001360 <modbus_process+0x294>)
+ 8001344:	731a      	strb	r2, [r3, #12]
+            spi.tx_data[10] = spi.rx_data[10];
+ 8001346:	4b06      	ldr	r3, [pc, #24]	@ (8001360 <modbus_process+0x294>)
+ 8001348:	f893 2071 	ldrb.w	r2, [r3, #113]	@ 0x71
+ 800134c:	4b04      	ldr	r3, [pc, #16]	@ (8001360 <modbus_process+0x294>)
+ 800134e:	735a      	strb	r2, [r3, #13]
+            spi.tx_data[11] = spi.rx_data[11];
+ 8001350:	4b03      	ldr	r3, [pc, #12]	@ (8001360 <modbus_process+0x294>)
+ 8001352:	f893 2072 	ldrb.w	r2, [r3, #114]	@ 0x72
+ 8001356:	4b02      	ldr	r3, [pc, #8]	@ (8001360 <modbus_process+0x294>)
+ 8001358:	739a      	strb	r2, [r3, #14]
+            resp_pdu_len = 2 + 4;   // FC + addr + value
+ 800135a:	2306      	movs	r3, #6
+ 800135c:	84fb      	strh	r3, [r7, #38]	@ 0x26
+            break;
+ 800135e:	e068      	b.n	8001432 <modbus_process+0x366>
+ 8001360:	20000030 	.word	0x20000030
+ 8001364:	20000110 	.word	0x20000110
+ 8001368:	2000020c 	.word	0x2000020c
+        //  Request:  start_addr[2] + quantity[2] + byte_count[1] + values[N*2]
+        //  Response: start_addr[2] + quantity[2]
+        // ────────────────────────────────────────────────────────────
+        case FC_WRITE_MULTIPLE_REGISTERS:
+        {
+            uint8_t byte_count_req = spi.rx_data[12];
+ 800136c:	4b3b      	ldr	r3, [pc, #236]	@ (800145c <modbus_process+0x390>)
+ 800136e:	f893 3073 	ldrb.w	r3, [r3, #115]	@ 0x73
+ 8001372:	75fb      	strb	r3, [r7, #23]
+
+            if (quantity < 1 || quantity > 123 || (start_addr + quantity) > 125) {
+ 8001374:	8b3b      	ldrh	r3, [r7, #24]
+ 8001376:	2b00      	cmp	r3, #0
+ 8001378:	d007      	beq.n	800138a <modbus_process+0x2be>
+ 800137a:	8b3b      	ldrh	r3, [r7, #24]
+ 800137c:	2b7b      	cmp	r3, #123	@ 0x7b
+ 800137e:	d804      	bhi.n	800138a <modbus_process+0x2be>
+ 8001380:	8b7a      	ldrh	r2, [r7, #26]
+ 8001382:	8b3b      	ldrh	r3, [r7, #24]
+ 8001384:	4413      	add	r3, r2
+ 8001386:	2b7d      	cmp	r3, #125	@ 0x7d
+ 8001388:	dd0b      	ble.n	80013a2 <modbus_process+0x2d6>
+                spi.tx_data[7] = function_code | 0x80;
+ 800138a:	7f3b      	ldrb	r3, [r7, #28]
+ 800138c:	f063 037f 	orn	r3, r3, #127	@ 0x7f
+ 8001390:	b2da      	uxtb	r2, r3
+ 8001392:	4b32      	ldr	r3, [pc, #200]	@ (800145c <modbus_process+0x390>)
+ 8001394:	729a      	strb	r2, [r3, #10]
+                spi.tx_data[8] = MB_EX_ILLEGAL_DATA_ADDRESS;
+ 8001396:	4b31      	ldr	r3, [pc, #196]	@ (800145c <modbus_process+0x390>)
+ 8001398:	2202      	movs	r2, #2
+ 800139a:	72da      	strb	r2, [r3, #11]
+                resp_pdu_len = 3;
+ 800139c:	2303      	movs	r3, #3
+ 800139e:	84fb      	strh	r3, [r7, #38]	@ 0x26
+                break;
+ 80013a0:	e047      	b.n	8001432 <modbus_process+0x366>
+            }
+
+            for (uint16_t i = 0; i < quantity; i++) {
+ 80013a2:	2300      	movs	r3, #0
+ 80013a4:	843b      	strh	r3, [r7, #32]
+ 80013a6:	e01d      	b.n	80013e4 <modbus_process+0x318>
+                holding_registers[start_addr + i] =
+                    ((uint16_t)spi.rx_data[13 + i*2] << 8) | spi.rx_data[14 + i*2];
+ 80013a8:	8c3b      	ldrh	r3, [r7, #32]
+ 80013aa:	005b      	lsls	r3, r3, #1
+ 80013ac:	330d      	adds	r3, #13
+ 80013ae:	4a2b      	ldr	r2, [pc, #172]	@ (800145c <modbus_process+0x390>)
+ 80013b0:	4413      	add	r3, r2
+ 80013b2:	f893 3067 	ldrb.w	r3, [r3, #103]	@ 0x67
+ 80013b6:	b21b      	sxth	r3, r3
+ 80013b8:	021b      	lsls	r3, r3, #8
+ 80013ba:	b21a      	sxth	r2, r3
+ 80013bc:	8c3b      	ldrh	r3, [r7, #32]
+ 80013be:	3307      	adds	r3, #7
+ 80013c0:	005b      	lsls	r3, r3, #1
+ 80013c2:	4926      	ldr	r1, [pc, #152]	@ (800145c <modbus_process+0x390>)
+ 80013c4:	440b      	add	r3, r1
+ 80013c6:	f893 3067 	ldrb.w	r3, [r3, #103]	@ 0x67
+ 80013ca:	b21b      	sxth	r3, r3
+ 80013cc:	4313      	orrs	r3, r2
+ 80013ce:	b219      	sxth	r1, r3
+                holding_registers[start_addr + i] =
+ 80013d0:	8b7a      	ldrh	r2, [r7, #26]
+ 80013d2:	8c3b      	ldrh	r3, [r7, #32]
+ 80013d4:	4413      	add	r3, r2
+                    ((uint16_t)spi.rx_data[13 + i*2] << 8) | spi.rx_data[14 + i*2];
+ 80013d6:	b289      	uxth	r1, r1
+                holding_registers[start_addr + i] =
+ 80013d8:	4a21      	ldr	r2, [pc, #132]	@ (8001460 <modbus_process+0x394>)
+ 80013da:	f822 1013 	strh.w	r1, [r2, r3, lsl #1]
+            for (uint16_t i = 0; i < quantity; i++) {
+ 80013de:	8c3b      	ldrh	r3, [r7, #32]
+ 80013e0:	3301      	adds	r3, #1
+ 80013e2:	843b      	strh	r3, [r7, #32]
+ 80013e4:	8c3a      	ldrh	r2, [r7, #32]
+ 80013e6:	8b3b      	ldrh	r3, [r7, #24]
+ 80013e8:	429a      	cmp	r2, r3
+ 80013ea:	d3dd      	bcc.n	80013a8 <modbus_process+0x2dc>
+            }
+
+            // Response: echo start_addr and quantity
+            spi.tx_data[8]  = spi.rx_data[8];
+ 80013ec:	4b1b      	ldr	r3, [pc, #108]	@ (800145c <modbus_process+0x390>)
+ 80013ee:	f893 206f 	ldrb.w	r2, [r3, #111]	@ 0x6f
+ 80013f2:	4b1a      	ldr	r3, [pc, #104]	@ (800145c <modbus_process+0x390>)
+ 80013f4:	72da      	strb	r2, [r3, #11]
+            spi.tx_data[9]  = spi.rx_data[9];
+ 80013f6:	4b19      	ldr	r3, [pc, #100]	@ (800145c <modbus_process+0x390>)
+ 80013f8:	f893 2070 	ldrb.w	r2, [r3, #112]	@ 0x70
+ 80013fc:	4b17      	ldr	r3, [pc, #92]	@ (800145c <modbus_process+0x390>)
+ 80013fe:	731a      	strb	r2, [r3, #12]
+            spi.tx_data[10] = spi.rx_data[10];
+ 8001400:	4b16      	ldr	r3, [pc, #88]	@ (800145c <modbus_process+0x390>)
+ 8001402:	f893 2071 	ldrb.w	r2, [r3, #113]	@ 0x71
+ 8001406:	4b15      	ldr	r3, [pc, #84]	@ (800145c <modbus_process+0x390>)
+ 8001408:	735a      	strb	r2, [r3, #13]
+            spi.tx_data[11] = spi.rx_data[11];
+ 800140a:	4b14      	ldr	r3, [pc, #80]	@ (800145c <modbus_process+0x390>)
+ 800140c:	f893 2072 	ldrb.w	r2, [r3, #114]	@ 0x72
+ 8001410:	4b12      	ldr	r3, [pc, #72]	@ (800145c <modbus_process+0x390>)
+ 8001412:	739a      	strb	r2, [r3, #14]
+            resp_pdu_len = 2 + 4;
+ 8001414:	2306      	movs	r3, #6
+ 8001416:	84fb      	strh	r3, [r7, #38]	@ 0x26
+            break;
+ 8001418:	e00b      	b.n	8001432 <modbus_process+0x366>
+        // ────────────────────────────────────────────────────────────
+        //  Unknown function code
+        // ────────────────────────────────────────────────────────────
+        default:
+        {
+            spi.tx_data[7] = function_code | 0x80;   // Set error bit (bit 7)
+ 800141a:	7f3b      	ldrb	r3, [r7, #28]
+ 800141c:	f063 037f 	orn	r3, r3, #127	@ 0x7f
+ 8001420:	b2da      	uxtb	r2, r3
+ 8001422:	4b0e      	ldr	r3, [pc, #56]	@ (800145c <modbus_process+0x390>)
+ 8001424:	729a      	strb	r2, [r3, #10]
+            spi.tx_data[8] = MB_EX_ILLEGAL_FUNCTION;
+ 8001426:	4b0d      	ldr	r3, [pc, #52]	@ (800145c <modbus_process+0x390>)
+ 8001428:	2201      	movs	r2, #1
+ 800142a:	72da      	strb	r2, [r3, #11]
+            resp_pdu_len = 3;
+ 800142c:	2303      	movs	r3, #3
+ 800142e:	84fb      	strh	r3, [r7, #38]	@ 0x26
+            break;
+ 8001430:	bf00      	nop
+        }
+    }
+
+    // ── Fill in the Length field in MBAP header ──────────────────────
+    // Length = bytes from Unit ID to end of PDU
+    uint16_t mbap_length = resp_pdu_len;
+ 8001432:	8cfb      	ldrh	r3, [r7, #38]	@ 0x26
+ 8001434:	817b      	strh	r3, [r7, #10]
+    spi.tx_data[4] = (mbap_length >> 8) & 0xFF;
+ 8001436:	897b      	ldrh	r3, [r7, #10]
+ 8001438:	0a1b      	lsrs	r3, r3, #8
+ 800143a:	b29b      	uxth	r3, r3
+ 800143c:	b2da      	uxtb	r2, r3
+ 800143e:	4b07      	ldr	r3, [pc, #28]	@ (800145c <modbus_process+0x390>)
+ 8001440:	71da      	strb	r2, [r3, #7]
+    spi.tx_data[5] =  mbap_length       & 0xFF;
+ 8001442:	897b      	ldrh	r3, [r7, #10]
+ 8001444:	b2da      	uxtb	r2, r3
+ 8001446:	4b05      	ldr	r3, [pc, #20]	@ (800145c <modbus_process+0x390>)
+ 8001448:	721a      	strb	r2, [r3, #8]
+
+    // Total response = 6 (MBAP) + PDU
+    return 6 + resp_pdu_len;
+ 800144a:	8cfb      	ldrh	r3, [r7, #38]	@ 0x26
+ 800144c:	3306      	adds	r3, #6
+ 800144e:	b29b      	uxth	r3, r3
+}
+ 8001450:	4618      	mov	r0, r3
+ 8001452:	372c      	adds	r7, #44	@ 0x2c
+ 8001454:	46bd      	mov	sp, r7
+ 8001456:	f85d 7b04 	ldr.w	r7, [sp], #4
+ 800145a:	4770      	bx	lr
+ 800145c:	20000030 	.word	0x20000030
+ 8001460:	20000110 	.word	0x20000110
+
+08001464 <main>:
+
+// ════════════════════════════════════════════════════════════════════
+//  MAIN
+// ════════════════════════════════════════════════════════════════════
+int main(void)
+{
+ 8001464:	b580      	push	{r7, lr}
+ 8001466:	b086      	sub	sp, #24
+ 8001468:	af00      	add	r7, sp, #0
+    // ── PHASE 1: Init SPI hardware ───────────────────────────────────
+    SPI1_GPIO_Init();   // Configure PA5/PA6/PA7 as AF5, PB6/PA9 as output
+ 800146a:	f7fe fecb 	bl	8000204 <SPI1_GPIO_Init>
+    SPI1_Init();        // Configure SPI1: Master, Mode0, 8-bit, ~2.8MHz
+ 800146e:	f7fe ffa5 	bl	80003bc <SPI1_Init>
+
+    // ── PHASE 2: Reset W5500 ─────────────────────────────────────────
+    w5500_hw_reset();   // Pull RST low 600μs, release, wait 200ms
+ 8001472:	f7ff f941 	bl	80006f8 <w5500_hw_reset>
+
+    // ── PHASE 3: Verify SPI is working ───────────────────────────────
+    // THIS IS YOUR FIRST DEBUG CHECKPOINT
+    // If version != 0x04: check CS, SCK, MOSI, MISO wiring
+    // Check SPI mode (CPOL/CPHA), check 3.3V power on W5500
+    uint8_t version = w5500_get_version();
+ 8001476:	f7ff f965 	bl	8000744 <w5500_get_version>
+ 800147a:	4603      	mov	r3, r0
+ 800147c:	75fb      	strb	r3, [r7, #23]
+    if (version != 0x04) {
+ 800147e:	7dfb      	ldrb	r3, [r7, #23]
+ 8001480:	2b04      	cmp	r3, #4
+ 8001482:	d004      	beq.n	800148e <main+0x2a>
+        // SPI not working — hang here, set breakpoint to debug
+        dbg_spi_ok = 0;
+ 8001484:	4b43      	ldr	r3, [pc, #268]	@ (8001594 <main+0x130>)
+ 8001486:	2200      	movs	r2, #0
+ 8001488:	701a      	strb	r2, [r3, #0]
+        while (1);
+ 800148a:	bf00      	nop
+ 800148c:	e7fd      	b.n	800148a <main+0x26>
+    }
+    dbg_spi_ok = 1;
+ 800148e:	4b41      	ldr	r3, [pc, #260]	@ (8001594 <main+0x130>)
+ 8001490:	2201      	movs	r2, #1
+ 8001492:	701a      	strb	r2, [r3, #0]
+
+    // ── PHASE 4: Configure network ───────────────────────────────────
+    config_network();
+ 8001494:	f7ff f970 	bl	8000778 <config_network>
+    w5500_net_init(my_mac, my_ip, my_gateway, my_subnet);
+ 8001498:	4b3f      	ldr	r3, [pc, #252]	@ (8001598 <main+0x134>)
+ 800149a:	4a40      	ldr	r2, [pc, #256]	@ (800159c <main+0x138>)
+ 800149c:	4940      	ldr	r1, [pc, #256]	@ (80015a0 <main+0x13c>)
+ 800149e:	4841      	ldr	r0, [pc, #260]	@ (80015a4 <main+0x140>)
+ 80014a0:	f7ff fa46 	bl	8000930 <w5500_net_init>
+
+    // ── PHASE 5: Wait for Ethernet link ──────────────────────────────
+    // THIS IS YOUR SECOND DEBUG CHECKPOINT
+    // If stuck here: check RJ45 cable, check Sn switch/router port
+    while (!w5500_link_up()) {
+ 80014a4:	e009      	b.n	80014ba <main+0x56>
+        W5500_DELAY_MS(100);
+ 80014a6:	2300      	movs	r3, #0
+ 80014a8:	60fb      	str	r3, [r7, #12]
+ 80014aa:	e002      	b.n	80014b2 <main+0x4e>
+ 80014ac:	68fb      	ldr	r3, [r7, #12]
+ 80014ae:	3301      	adds	r3, #1
+ 80014b0:	60fb      	str	r3, [r7, #12]
+ 80014b2:	68fb      	ldr	r3, [r7, #12]
+ 80014b4:	4a3c      	ldr	r2, [pc, #240]	@ (80015a8 <main+0x144>)
+ 80014b6:	4293      	cmp	r3, r2
+ 80014b8:	d9f8      	bls.n	80014ac <main+0x48>
+    while (!w5500_link_up()) {
+ 80014ba:	f7ff f94c 	bl	8000756 <w5500_link_up>
+ 80014be:	4603      	mov	r3, r0
+ 80014c0:	2b00      	cmp	r3, #0
+ 80014c2:	d0f0      	beq.n	80014a6 <main+0x42>
+    }
+    dbg_link_ok = 1;
+ 80014c4:	4b39      	ldr	r3, [pc, #228]	@ (80015ac <main+0x148>)
+ 80014c6:	2201      	movs	r2, #1
+ 80014c8:	701a      	strb	r2, [r3, #0]
+
+    // Now try: ping 192.168.1.100 from your PC
+    // W5500 handles ARP + ICMP echo internally — you don't need to code it
+
+    // ── PHASE 6: Open TCP server on port 502 ─────────────────────────
+    w5500_tcp_open(MODBUS_SOCKET, MODBUS_PORT);
+ 80014ca:	f44f 71fb 	mov.w	r1, #502	@ 0x1f6
+ 80014ce:	2000      	movs	r0, #0
+ 80014d0:	f7ff fa9c 	bl	8000a0c <w5500_tcp_open>
+    w5500_tcp_listen(MODBUS_SOCKET);
+ 80014d4:	2000      	movs	r0, #0
+ 80014d6:	f7ff fb01 	bl	8000adc <w5500_tcp_listen>
+    dbg_listen_ok = 1;
+ 80014da:	4b35      	ldr	r3, [pc, #212]	@ (80015b0 <main+0x14c>)
+ 80014dc:	2201      	movs	r2, #1
+ 80014de:	701a      	strb	r2, [r3, #0]
+
+
+    while (1)
+    {
+        // ── Simulate sensor data (replace with real ADC reads) ────────
+        input_registers[0] = 2500;   // e.g. temperature × 10 = 25.00°C
+ 80014e0:	4b34      	ldr	r3, [pc, #208]	@ (80015b4 <main+0x150>)
+ 80014e2:	f640 12c4 	movw	r2, #2500	@ 0x9c4
+ 80014e6:	801a      	strh	r2, [r3, #0]
+        input_registers[1] = 600;    // e.g. humidity × 10 = 60.0%
+ 80014e8:	4b32      	ldr	r3, [pc, #200]	@ (80015b4 <main+0x150>)
+ 80014ea:	f44f 7216 	mov.w	r2, #600	@ 0x258
+ 80014ee:	805a      	strh	r2, [r3, #2]
+
+        uint8_t status = w5500_socket_status(MODBUS_SOCKET);
+ 80014f0:	2000      	movs	r0, #0
+ 80014f2:	f7ff fa65 	bl	80009c0 <w5500_socket_status>
+ 80014f6:	4603      	mov	r3, r0
+ 80014f8:	75bb      	strb	r3, [r7, #22]
+
+        // ── Client connected — handle it ─────────────────────────────
+        if (status == SOCK_ESTABLISHED)
+ 80014fa:	7dbb      	ldrb	r3, [r7, #22]
+ 80014fc:	2b17      	cmp	r3, #23
+ 80014fe:	d11f      	bne.n	8001540 <main+0xdc>
+        {
+            dbg_connected = 1;
+ 8001500:	4b2d      	ldr	r3, [pc, #180]	@ (80015b8 <main+0x154>)
+ 8001502:	2201      	movs	r2, #1
+ 8001504:	701a      	strb	r2, [r3, #0]
+
+            uint16_t avail = w5500_tcp_available(MODBUS_SOCKET);
+ 8001506:	2000      	movs	r0, #0
+ 8001508:	f7ff fb4c 	bl	8000ba4 <w5500_tcp_available>
+ 800150c:	4603      	mov	r3, r0
+ 800150e:	82bb      	strh	r3, [r7, #20]
+            if (avail > 0)
+ 8001510:	8abb      	ldrh	r3, [r7, #20]
+ 8001512:	2b00      	cmp	r3, #0
+ 8001514:	d032      	beq.n	800157c <main+0x118>
+            {
+                // Receive the Modbus TCP request
+                uint16_t rx_len = w5500_tcp_recv(MODBUS_SOCKET , 100);
+ 8001516:	2164      	movs	r1, #100	@ 0x64
+ 8001518:	2000      	movs	r0, #0
+ 800151a:	f7ff fc1b 	bl	8000d54 <w5500_tcp_recv>
+ 800151e:	4603      	mov	r3, r0
+ 8001520:	827b      	strh	r3, [r7, #18]
+
+                // Process request and build response
+                uint16_t tx_len = modbus_process(rx_len);
+ 8001522:	8a7b      	ldrh	r3, [r7, #18]
+ 8001524:	4618      	mov	r0, r3
+ 8001526:	f7ff fdd1 	bl	80010cc <modbus_process>
+ 800152a:	4603      	mov	r3, r0
+ 800152c:	823b      	strh	r3, [r7, #16]
+
+                // Send the response back
+                if (tx_len > 0) {
+ 800152e:	8a3b      	ldrh	r3, [r7, #16]
+ 8001530:	2b00      	cmp	r3, #0
+ 8001532:	d023      	beq.n	800157c <main+0x118>
+                    w5500_tcp_send(MODBUS_SOCKET, tx_len);
+ 8001534:	8a3b      	ldrh	r3, [r7, #16]
+ 8001536:	4619      	mov	r1, r3
+ 8001538:	2000      	movs	r0, #0
+ 800153a:	f7ff fd47 	bl	8000fcc <w5500_tcp_send>
+ 800153e:	e01d      	b.n	800157c <main+0x118>
+                }
+            }
+        }
+
+        // ── Client disconnected — restart listener ────────────────────
+        else if (status == SOCK_CLOSE_WAIT || status == SOCK_CLOSED)
+ 8001540:	7dbb      	ldrb	r3, [r7, #22]
+ 8001542:	2b1c      	cmp	r3, #28
+ 8001544:	d002      	beq.n	800154c <main+0xe8>
+ 8001546:	7dbb      	ldrb	r3, [r7, #22]
+ 8001548:	2b00      	cmp	r3, #0
+ 800154a:	d117      	bne.n	800157c <main+0x118>
+        {
+            dbg_connected = 0;
+ 800154c:	4b1a      	ldr	r3, [pc, #104]	@ (80015b8 <main+0x154>)
+ 800154e:	2200      	movs	r2, #0
+ 8001550:	701a      	strb	r2, [r3, #0]
+            w5500_tcp_close(MODBUS_SOCKET);
+ 8001552:	2000      	movs	r0, #0
+ 8001554:	f7ff faee 	bl	8000b34 <w5500_tcp_close>
+            W5500_DELAY_MS(10);
+ 8001558:	2300      	movs	r3, #0
+ 800155a:	60bb      	str	r3, [r7, #8]
+ 800155c:	e002      	b.n	8001564 <main+0x100>
+ 800155e:	68bb      	ldr	r3, [r7, #8]
+ 8001560:	3301      	adds	r3, #1
+ 8001562:	60bb      	str	r3, [r7, #8]
+ 8001564:	68bb      	ldr	r3, [r7, #8]
+ 8001566:	4a15      	ldr	r2, [pc, #84]	@ (80015bc <main+0x158>)
+ 8001568:	4293      	cmp	r3, r2
+ 800156a:	d9f8      	bls.n	800155e <main+0xfa>
+            w5500_tcp_open(MODBUS_SOCKET, MODBUS_PORT);
+ 800156c:	f44f 71fb 	mov.w	r1, #502	@ 0x1f6
+ 8001570:	2000      	movs	r0, #0
+ 8001572:	f7ff fa4b 	bl	8000a0c <w5500_tcp_open>
+            w5500_tcp_listen(MODBUS_SOCKET);
+ 8001576:	2000      	movs	r0, #0
+ 8001578:	f7ff fab0 	bl	8000adc <w5500_tcp_listen>
+        }
+
+        // ── Small yield ───────────────────────────────────────────────
+        W5500_DELAY_MS(1);
+ 800157c:	2300      	movs	r3, #0
+ 800157e:	607b      	str	r3, [r7, #4]
+ 8001580:	e002      	b.n	8001588 <main+0x124>
+ 8001582:	687b      	ldr	r3, [r7, #4]
+ 8001584:	3301      	adds	r3, #1
+ 8001586:	607b      	str	r3, [r7, #4]
+ 8001588:	687b      	ldr	r3, [r7, #4]
+ 800158a:	f5b3 5ffa 	cmp.w	r3, #8000	@ 0x1f40
+ 800158e:	d3f8      	bcc.n	8001582 <main+0x11e>
+    {
+ 8001590:	e7a6      	b.n	80014e0 <main+0x7c>
+ 8001592:	bf00      	nop
+ 8001594:	20000306 	.word	0x20000306
+ 8001598:	20000010 	.word	0x20000010
+ 800159c:	2000000c 	.word	0x2000000c
+ 80015a0:	20000008 	.word	0x20000008
+ 80015a4:	20000000 	.word	0x20000000
+ 80015a8:	000c34ff 	.word	0x000c34ff
+ 80015ac:	20000307 	.word	0x20000307
+ 80015b0:	20000308 	.word	0x20000308
+ 80015b4:	2000020c 	.word	0x2000020c
+ 80015b8:	20000309 	.word	0x20000309
+ 80015bc:	0001387f 	.word	0x0001387f
+
+080015c0 <Reset_Handler>:
+
+  .section .text.Reset_Handler
+  .weak Reset_Handler
+  .type Reset_Handler, %function
+Reset_Handler:
+  ldr   r0, =_estack
+ 80015c0:	480d      	ldr	r0, [pc, #52]	@ (80015f8 <LoopForever+0x2>)
+  mov   sp, r0          /* set stack pointer */
+ 80015c2:	4685      	mov	sp, r0
+/* Call the clock system initialization function.*/
+  bl  SystemInit
+ 80015c4:	f3af 8000 	nop.w
+
+/* Copy the data segment initializers from flash to SRAM */
+  ldr r0, =_sdata
+ 80015c8:	480c      	ldr	r0, [pc, #48]	@ (80015fc <LoopForever+0x6>)
+  ldr r1, =_edata
+ 80015ca:	490d      	ldr	r1, [pc, #52]	@ (8001600 <LoopForever+0xa>)
+  ldr r2, =_sidata
+ 80015cc:	4a0d      	ldr	r2, [pc, #52]	@ (8001604 <LoopForever+0xe>)
+  movs r3, #0
+ 80015ce:	2300      	movs	r3, #0
+  b LoopCopyDataInit
+ 80015d0:	e002      	b.n	80015d8 <LoopCopyDataInit>
+
+080015d2 <CopyDataInit>:
+
+CopyDataInit:
+  ldr r4, [r2, r3]
+ 80015d2:	58d4      	ldr	r4, [r2, r3]
+  str r4, [r0, r3]
+ 80015d4:	50c4      	str	r4, [r0, r3]
+  adds r3, r3, #4
+ 80015d6:	3304      	adds	r3, #4
+
+080015d8 <LoopCopyDataInit>:
+
+LoopCopyDataInit:
+  adds r4, r0, r3
+ 80015d8:	18c4      	adds	r4, r0, r3
+  cmp r4, r1
+ 80015da:	428c      	cmp	r4, r1
+  bcc CopyDataInit
+ 80015dc:	d3f9      	bcc.n	80015d2 <CopyDataInit>
+
+/* Zero fill the bss segment. */
+  ldr r2, =_sbss
+ 80015de:	4a0a      	ldr	r2, [pc, #40]	@ (8001608 <LoopForever+0x12>)
+  ldr r4, =_ebss
+ 80015e0:	4c0a      	ldr	r4, [pc, #40]	@ (800160c <LoopForever+0x16>)
+  movs r3, #0
+ 80015e2:	2300      	movs	r3, #0
+  b LoopFillZerobss
+ 80015e4:	e001      	b.n	80015ea <LoopFillZerobss>
+
+080015e6 <FillZerobss>:
+
+FillZerobss:
+  str  r3, [r2]
+ 80015e6:	6013      	str	r3, [r2, #0]
+  adds r2, r2, #4
+ 80015e8:	3204      	adds	r2, #4
+
+080015ea <LoopFillZerobss>:
+
+LoopFillZerobss:
+  cmp r2, r4
+ 80015ea:	42a2      	cmp	r2, r4
+  bcc FillZerobss
+ 80015ec:	d3fb      	bcc.n	80015e6 <FillZerobss>
+
+
+/* Call static constructors */
+  bl __libc_init_array
+ 80015ee:	f000 f811 	bl	8001614 <__libc_init_array>
+/* Call the application's entry point.*/
+
+  bl main
+ 80015f2:	f7ff ff37 	bl	8001464 <main>
+
+080015f6 <LoopForever>:
+
+LoopForever:
+  b LoopForever
+ 80015f6:	e7fe      	b.n	80015f6 <LoopForever>
+  ldr   r0, =_estack
+ 80015f8:	20020000 	.word	0x20020000
+  ldr r0, =_sdata
+ 80015fc:	20000000 	.word	0x20000000
+  ldr r1, =_edata
+ 8001600:	20000014 	.word	0x20000014
+  ldr r2, =_sidata
+ 8001604:	08001690 	.word	0x08001690
+  ldr r2, =_sbss
+ 8001608:	20000014 	.word	0x20000014
+  ldr r4, =_ebss
+ 800160c:	2000030c 	.word	0x2000030c
+
+08001610 <ADC_IRQHandler>:
+ * @retval : None
+*/
+  .section .text.Default_Handler,"ax",%progbits
+Default_Handler:
+Infinite_Loop:
+  b Infinite_Loop
+ 8001610:	e7fe      	b.n	8001610 <ADC_IRQHandler>
+	...
+
+08001614 <__libc_init_array>:
+ 8001614:	b570      	push	{r4, r5, r6, lr}
+ 8001616:	4d0d      	ldr	r5, [pc, #52]	@ (800164c <__libc_init_array+0x38>)
+ 8001618:	4c0d      	ldr	r4, [pc, #52]	@ (8001650 <__libc_init_array+0x3c>)
+ 800161a:	1b64      	subs	r4, r4, r5
+ 800161c:	10a4      	asrs	r4, r4, #2
+ 800161e:	2600      	movs	r6, #0
+ 8001620:	42a6      	cmp	r6, r4
+ 8001622:	d109      	bne.n	8001638 <__libc_init_array+0x24>
+ 8001624:	4d0b      	ldr	r5, [pc, #44]	@ (8001654 <__libc_init_array+0x40>)
+ 8001626:	4c0c      	ldr	r4, [pc, #48]	@ (8001658 <__libc_init_array+0x44>)
+ 8001628:	f000 f818 	bl	800165c <_init>
+ 800162c:	1b64      	subs	r4, r4, r5
+ 800162e:	10a4      	asrs	r4, r4, #2
+ 8001630:	2600      	movs	r6, #0
+ 8001632:	42a6      	cmp	r6, r4
+ 8001634:	d105      	bne.n	8001642 <__libc_init_array+0x2e>
+ 8001636:	bd70      	pop	{r4, r5, r6, pc}
+ 8001638:	f855 3b04 	ldr.w	r3, [r5], #4
+ 800163c:	4798      	blx	r3
+ 800163e:	3601      	adds	r6, #1
+ 8001640:	e7ee      	b.n	8001620 <__libc_init_array+0xc>
+ 8001642:	f855 3b04 	ldr.w	r3, [r5], #4
+ 8001646:	4798      	blx	r3
+ 8001648:	3601      	adds	r6, #1
+ 800164a:	e7f2      	b.n	8001632 <__libc_init_array+0x1e>
+ 800164c:	08001688 	.word	0x08001688
+ 8001650:	08001688 	.word	0x08001688
+ 8001654:	08001688 	.word	0x08001688
+ 8001658:	0800168c 	.word	0x0800168c
+
+0800165c <_init>:
+ 800165c:	b5f8      	push	{r3, r4, r5, r6, r7, lr}
+ 800165e:	bf00      	nop
+ 8001660:	bcf8      	pop	{r3, r4, r5, r6, r7}
+ 8001662:	bc08      	pop	{r3}
+ 8001664:	469e      	mov	lr, r3
+ 8001666:	4770      	bx	lr
+
+08001668 <_fini>:
+ 8001668:	b5f8      	push	{r3, r4, r5, r6, r7, lr}
+ 800166a:	bf00      	nop
+ 800166c:	bcf8      	pop	{r3, r4, r5, r6, r7}
+ 800166e:	bc08      	pop	{r3}
+ 8001670:	469e      	mov	lr, r3
+ 8001672:	4770      	bx	lr

@@ -1,0 +1,4 @@
+../Src/SPI.c:23:6:SPI1_GPIO_Init	4	static
+../Src/SPI.c:102:6:SPI1_Init	4	static
+../Src/SPI.c:162:9:SPI1_TxRx	24	static
+../Src/SPI.c:195:6:SPI1_delay_us	16	static

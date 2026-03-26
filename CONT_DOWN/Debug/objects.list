@@ -1,0 +1,6 @@
+"./Src/SPI.o"
+"./Src/W5500.o"
+"./Src/main.o"
+"./Src/syscalls.o"
+"./Src/sysmem.o"
+"./Startup/startup_stm32f446retx.o"
